@@ -2,8 +2,11 @@ import React from "react";
 
 import { QRCodeSVG } from "qrcode.react";
 
-interface QRCodeProps {
-  challengeUrl: string;
+export interface QRCodeProps {
+  /** Any URL/string to encode. Takes precedence over `challengeUrl`. */
+  value?: string;
+  /** @deprecated Use `value` instead. Kept for backward compatibility. */
+  challengeUrl?: string;
   size: number;
   level?: "L" | "M" | "Q" | "H";
   className?: string;
@@ -25,7 +28,7 @@ const QRCode: React.FC<QRCodeProps> = (props: QRCodeProps) => {
   return (
     <QRCodeSVG
       data-testid="qr-code"
-      value={props.challengeUrl}
+      value={props.value ?? props.challengeUrl ?? ""}
       size={props.size}
       level={props.level || "M"}
       marginSize={2}

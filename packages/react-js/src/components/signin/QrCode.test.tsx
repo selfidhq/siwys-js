@@ -58,6 +58,23 @@ describe("QRCode Component", () => {
     expect(screen.getByTestId("qr-code")).toBeInTheDocument();
   });
 
+  it("should encode the generic value prop", () => {
+    const { container } = render(
+      <QRCode value="https://www.selfid.link/attestTo?template=did%3Aa&to=did%3Ab" size={200} />
+    );
+    expect(container.querySelector("svg")).toBeInTheDocument();
+  });
+
+  it("should prefer value over challengeUrl when both are provided", () => {
+    const { container: withBoth } = render(
+      <QRCode value="https://example.com/value" challengeUrl="https://example.com/challenge" size={200} />
+    );
+    const { container: withValueOnly } = render(
+      <QRCode value="https://example.com/value" size={200} />
+    );
+    expect(withBoth.innerHTML).toBe(withValueOnly.innerHTML);
+  });
+
   it("should render with different challengeUrl values", () => {
     const { rerender } = render(
       <QRCode challengeUrl="https://example.com/a" size={200} />

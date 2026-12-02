@@ -313,6 +313,7 @@ describe("SignInWithYourSelf Component", () => {
   });
 
   it("makes the QR code clickable in Connect your SELF", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     render(
       <SignInWithYourSelf
         challengeDID={challengeDid}
@@ -326,9 +327,11 @@ describe("SignInWithYourSelf Component", () => {
       })
     );
     expect(onSiwysPress).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 
   it("renders CysButton instead of SiwysButton when isCYS is true", () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     render(
       <SignInWithYourSelf
         challengeDID={challengeDid}
@@ -339,6 +342,10 @@ describe("SignInWithYourSelf Component", () => {
     expect(
       screen.getByRole("button", { name: /Connect your/i })
     ).toBeInTheDocument();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("<ConnectYourSelf />")
+    );
+    warn.mockRestore();
   });
 
   it("opens the App Store when Apple button is clicked", async () => {

@@ -37,6 +37,7 @@ describe("ConnectYourSelf Component", () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     Object.defineProperty(window.navigator, "userAgent", {
       configurable: true,
       value: originalUserAgent,
@@ -170,5 +171,151 @@ describe("ConnectYourSelf Component", () => {
       })
     ).not.toBeInTheDocument();
     open.mockRestore();
+  });
+
+  it("sends requested credentials when it creates the challenge", async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      status: 200,
+      json: () =>
+        Promise.resolve({
+          challenge: "did:test:created",
+          challengeUrl: "http://challenge-url",
+        }),
+    });
+    window.fetch = fetchMock;
+
+    render(
+      <ConnectYourSelf
+        createChallengeUrl="http://backend/challenges"
+        requestedCredentials={[
+          { schema: "did:test:name", issuers: ["did:test:amazon"] },
+        ]}
+      />
+    );
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("http://backend/challenges", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          credentials: [
+            { schema: "did:test:name", issuers: ["did:test:amazon"] },
+          ],
+        }),
+      })
+    );
+  });
+
+  it("calls onConnected when the poll reports a match", async () => {
+    jest.useFakeTimers();
+    const onConnected = jest.fn();
+    window.fetch = jest.fn().mockImplementation((input: RequestInfo | URL) => {
+      const url = input.toString();
+      if (url.includes("/challenges")) {
+        return Promise.resolve({
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              challenge: "did:challenge",
+              challengeUrl: "http://challenge-url",
+            }),
+        });
+      }
+      return Promise.resolve({
+        status: 200,
+        json: () =>
+          Promise.resolve({
+            challengeResponseSuccess: true,
+            userSessionDid: "did:user",
+          }),
+      });
+    });
+
+    render(
+      <ConnectYourSelf
+        createChallengeUrl="http://backend/challenges"
+        pollForAuthUrl="http://backend/auth"
+        onConnected={onConnected}
+      />
+    );
+
+    await waitFor(
+      () => {
+        expect(window.fetch).toHaveBeenCalledWith(
+          "http://backend/auth?challenge=did:challenge"
+        );
+      },
+      { timeout: 6000 }
+    );
+    jest.advanceTimersByTime(5000);
+
+    await waitFor(() => {
+      expect(onConnected).toHaveBeenCalledWith({ did: "did:user" });
+    });
+  });
+
+  it("hides the guide and the logo when those props are off", () => {
+    render(
+      <ConnectYourSelf
+        challengeDID="did:test:123"
+        showInstructions={false}
+        showLogo={false}
+      />
+    );
+    expect(
+      screen.queryByText("Connect your SELF™ Guide:")
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("sign-in-title")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Connect your/i })
+    ).toBeInTheDocument();
+  });
+
+  it("sends the partner name with the extension request", async () => {
+    Object.defineProperty(window.navigator, "userAgent", {
+      configurable: true,
+      value: "Mozilla/5.0 Chrome/123.0.0.0 Safari/537.36",
+    });
+    let signInRequest: { payload?: { partner?: { name: string } } };
+    const extensionResponder = (event: MessageEvent) => {
+      const request = event.data;
+      if (request.source !== "self-id-partner-web-sdk") return;
+      if (request.type === "self-id:extension:detect") {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            source: window,
+            data: {
+              source: "self-id-browser-extension",
+              version: "1",
+              type: "self-id:extension:available",
+              requestId: request.requestId,
+            },
+          })
+        );
+      }
+      if (request.type === "self-id:extension:sign-in") {
+        signInRequest = request;
+      }
+    };
+    window.addEventListener("message", extensionResponder);
+
+    render(
+      <ConnectYourSelf
+        challengeDID="did:test:extension"
+        partner={{ name: "Refly", imageUrl: "https://refly.example/logo.png" }}
+      />
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /Connect your/i })
+    );
+
+    await waitFor(() => {
+      expect(signInRequest.payload?.partner).toEqual({
+        name: "Refly",
+        imageUrl: "https://refly.example/logo.png",
+      });
+    });
+
+    window.removeEventListener("message", extensionResponder);
   });
 });

@@ -79,7 +79,7 @@ yarn add @yourself_id/siwys-react-js styled-components
 | Component | Description |
 |---|---|
 | `<SignInWithYourSelf />` | All-in-one authentication component. Handles challenge creation, QR code display, polling, and success states. |
-| `<ConnectYourSelf />` | Streamlined component for Connect YourSelf flows. |
+| `<ConnectYourSelf />` | Credential connection. Same challenge, QR, and extension flow as sign-in, with Connect branding. |
 | `<SiwysButton />` | Official "Sign in with your SELF" branded button with themes and loading states. |
 | `<CysButton />` | Official "Connect your SELF" branded button. |
 | `<QRCode />` | Standalone QR code renderer for challenge URLs. |
@@ -116,7 +116,36 @@ export function LoginCard() {
 }
 ```
 
-### 2. Manual / Custom Flow (`ConnectYourSelf` & `QRCode`)
+### 2. Credential connection (`ConnectYourSelf`)
+
+Use this when the app needs a credential, not only a login. The button and guide say "Connect your SELF". `onConnected` receives the session when the challenge matches.
+
+```tsx
+import React from "react";
+import { ConnectYourSelf } from "@yourself_id/siwys-react-js";
+
+export function ConnectCard() {
+  return (
+    <ConnectYourSelf
+      createChallengeUrl="https://api.yourcompany.com/challenges"
+      pollForAuthUrl="https://api.yourcompany.com/check-auth"
+      theme="light"
+      partner={{ name: "Your Company", imageUrl: "https://yourcompany.com/logo.png" }}
+      extensionConfig={{ detectionTimeoutMs: 1000 }}
+      requestedCredentials={[
+        { schema: "did:example:digital-id", issuers: ["did:example:issuer"] },
+      ]}
+      onConnected={(session) => {
+        console.log(session.did);
+      }}
+    />
+  );
+}
+```
+
+`requestedCredentials` is sent in the challenge body. Each item needs a schema DID. `issuers` limits which issuers are accepted. `partner` is the name and image the browser extension shows. `onConnectPress`, when set, replaces the built-in extension and mobile open.
+
+### 3. Manual / Custom Flow (`QRCode`)
 
 If you want complete control over challenge fetching, polling lifecycle, or custom animations:
 
@@ -148,7 +177,7 @@ export function CustomAuth() {
 }
 ```
 
-### 3. Standalone Branded Buttons
+### 4. Standalone Branded Buttons
 
 You can use the standalone buttons to trigger custom modal dialogs or authentication drawers:
 
@@ -191,8 +220,33 @@ export function AuthButtons() {
 | `showLogo` | `boolean` | `true` | Show the official SELF logo alongside the QR code. |
 | `showInstructions` | `boolean` | `true` | Show step-by-step instructions and app store download badges. |
 | `successComponent` | `React.ReactNode` | Optional | Custom component to render upon successful authentication. |
-| `onSiwysPress` | `() => void` | Optional | Callback fired when the user initiates authentication. |
-| `isCYS` | `boolean` | `false` | Switch copy from "Sign in" to "Connect your SELF". |
+| `onSiwysPress` | `() => void` | Optional | Replaces the built-in button behavior. The component does not open the extension or the mobile app. |
+| `extensionConfig` | `{ detectionTimeoutMs?: number } \| false` | Optional | Desktop extension detection. `false` skips it and opens the challenge link. |
+| `partner` | `{ name: string; imageUrl?: string }` | Optional | Name and image the extension shows for this app. |
+| `requestedCredentials` | `{ schema: string; issuers?: string[] }[]` | Optional | Schemas included when this component creates the challenge. |
+| `onAuthenticated` | `(session: { did?: string }) => void` | Optional | Called with the person's DID when sign-in matches. |
+| `onExtensionResult` | `(result) => void` | Optional | Called with each extension status. |
+| `isCYS` | `boolean` | `false` | Deprecated. Use `<ConnectYourSelf />`. `true` still shows Connect branding and logs a warning. |
+
+### `<ConnectYourSelf />` Props
+
+Same challenge rules as sign-in: pass `challengeDID`, or `createChallengeUrl`, or both.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `createChallengeUrl` | `string` | Optional | Backend URL that returns `{ challenge, challengeUrl }`. |
+| `pollForAuthUrl` | `string` | Optional | Backend URL to poll for connection status with `?challenge={did}`. |
+| `challengeDID` | `string` | Optional | Existing challenge DID if already created manually. |
+| `challengeBaseUrl` | `string` | Optional | Override the base used to build the challenge link. |
+| `theme` | `"light" \| "dark"` | `"light"` | Color theme for container and typography. |
+| `showLogo` | `boolean` | `true` | Show the official SELF logo alongside the QR code. |
+| `showInstructions` | `boolean` | `true` | Show the Connect guide and app store download badges. |
+| `extensionConfig` | `{ detectionTimeoutMs?: number } \| false` | Optional | Desktop extension detection. `false` skips it and opens the challenge link. |
+| `partner` | `{ name: string; imageUrl?: string }` | Optional | Name and image the extension shows for this app. |
+| `requestedCredentials` | `{ schema: string; issuers?: string[] }[]` | Optional | Schemas, and optional issuers, sent when creating the challenge. |
+| `onConnectPress` | `() => void` | Optional | Replaces the built-in button behavior. The component does not open the extension or the mobile app. |
+| `onConnected` | `(session: { did?: string }) => void` | Optional | Called with the person's DID when the connection matches. |
+| `onExtensionResult` | `(result) => void` | Optional | Called with each extension status. |
 
 ### `<SiwysButton />` & `<CysButton />` Props
 

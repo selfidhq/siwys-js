@@ -1,0 +1,27 @@
+{
+  "controller": "did:mdip:z3v8AuaTpa2sv416LhYnLLghNPBiqiByPhgPCMyJDvh3nEWX1AQ",
+  "created": "2026-10-26T15:19:53.720Z",
+  "data": {
+    "encrypted": {
+      "cipher_hash": null,
+      "cipher_receiver": "i-V8JuCrxXkkW8HDuhyu-vIC6wY3PlAAiRGLCKmBuU8dTiVli5YHqxCP5JxlL0kouj3PdEmBO79m4yBeO-xdHU7Zeh1tw41tV63rL36zMaEY5bdFf6MN0nZZr_fanEO9of54GxdSTvkyt0TnbehQwHjxmKTN3rdf7LOWj2PR8QDGZhDJqcGb-P2bHCJByS7FkqemVVFDrITHaMgkzQrvWUqn_Y02H8xL68MlhDYpf19IGnZ_FpUxYW3JUjCUtQVrpeZI_eq4HAOI_Dz9CqghzKtgaKzbtvM8fxbyhIFzb5iztKuvtnNefBFAb9QnU4nbRNZf5cbxXZRYsQ",
+      "cipher_sender": "o5o0BGO7GQfCZq8K6-dNo1YG7w3w02He1cAaAgx9JFSlqkBHgrET65Cw3ZwWIhKEBIQZARd-wsi6Pqg2Qgzxcwg-XB3i6sHk5yjBtSjkK2YKIK0or5v2otaiMtaRvPEIoxT0DwoIHzKisupaRZnnC2eG9oZ3QzdCyQDlWK8PbC6f3-Ad9NUMOU1vY7Qcp8SYoZ7czf9LRspO2ikF4Yrx28p4R6KhOEMWOI-B_tY5vbQGVTUI5JbCkrQTpYLZas2aUP6CMqS1KeDkhYYhBFS1Dt6o0AzsA0pXQ8pPnLbzHrxKFXN_6fe3y2et6iHux4wlZVlp3PXydE7cBA",
+      "created": "2026-10-26T15:19:53.718Z",
+      "sender": "did:mdip:z3v8AuaTpa2sv416LhYnLLghNPBiqiByPhgPCMyJDvh3nEWX1AQ"
+    }
+  },
+  "mdip": {
+    "prefix": "did:mdip",
+    "registry": "hyperswarm",
+    "type": "asset",
+    "validUntil": "2026-10-26T16:19:53.672Z",
+    "version": 1
+  },
+  "signature": {
+    "hash": "4263cea2014b2d908ee9110a5b484715ebbe4540e754a7657fa0f55849de6128",
+    "signed": "2026-10-26T15:19:53.724Z",
+    "signer": "did:mdip:z3v8AuaTpa2sv416LhYnLLghNPBiqiByPhgPCMyJDvh3nEWX1AQ",
+    "value": "19062ccf888b9e67a0cab2dd677ce5b175787ba1b4b8b9061abff97b3690f0f93a0cfb3cc282a93af5da52c4d9fa2e78e39a2ca3bb48d418f97ceb2c19ac9dae"
+  },
+  "type": "create"
+}

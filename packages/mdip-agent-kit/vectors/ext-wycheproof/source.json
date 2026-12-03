@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "comment": "valid",
+      "msg": "313233343030",
+      "result": "valid",
+      "sig": "3045022100813ef79ccefa9a56f7ba805f0e478584fe5f0dd5f567bc09b5123ccbc983236502206ff18a52dcc0336f7af62400a6dd9b810732baf1ff758000d6f613a556eb31ba",
+      "tcId": 7
+    },
+    {
+      "comment": "modifying last byte of r",
+      "msg": "313233343030",
+      "result": "invalid",
+      "sig": "3045022100813ef79ccefa9a56f7ba805f0e478584fe5f0dd5f567bc09b5123ccbc98323e502206ff18a52dcc0336f7af62400a6dd9b810732baf1ff758000d6f613a556eb31ba",
+      "tcId": 103
+    },
+    {
+      "comment": "modifying last byte of s",
+      "msg": "313233343030",
+      "result": "invalid",
+      "sig": "3045022100813ef79ccefa9a56f7ba805f0e478584fe5f0dd5f567bc09b5123ccbc983236502206ff18a52dcc0336f7af62400a6dd9b810732baf1ff758000d6f613a556eb313a",
+      "tcId": 145
+    }
+  ],
+  "publicKeyUncompressed": "04b838ff44e5bc177bf21189d0766082fc9d843226887fc9760371100b7ee20a6ff0c9d75bfba7b31a6bca1974496eeb56de357071955d83c4b1badaa0b21832e9",
+  "source": "https://raw.githubusercontent.com/C2SP/wycheproof/main/testvectors_v1/ecdsa_secp256k1_sha256_test.json",
+  "sourceSha256": "43db761c0a2eae71fb0755d355d5130e28ce64a5b07846cf27e7072082597a81",
+  "testGroup": 1
+}

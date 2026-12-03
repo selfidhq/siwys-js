@@ -1,0 +1,84 @@
+{
+  "name": "@yourself_id/mdip-agent-kit",
+  "version": "0.1.8",
+  "description": "Give any AI agent its own decentralized identity (did:mdip DID) on the SELF (https://selfid.com) / Keychain MDIP network: keymaster wallet, signed claims anyone can verify, challenge/response agent authentication, delegated-authority verifiable credentials, backups.",
+  "keywords": [
+    "mdip",
+    "did",
+    "did:mdip",
+    "self",
+    "selfid",
+    "keychain",
+    "verifiable-credentials",
+    "ai-agent",
+    "agent-identity",
+    "hyperswarm",
+    "decentralized-identity",
+    "decentralized-identifier",
+    "self-sovereign-identity",
+    "ssi",
+    "w3c-did",
+    "verifiable-credential",
+    "agent-authentication",
+    "ai-agents",
+    "agent",
+    "llm-agent",
+    "challenge-response",
+    "signed-claims",
+    "digital-identity",
+    "identity-wallet",
+    "keymaster",
+    "did-auth",
+    "mcp",
+    "a2a"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/selfidhq/siwys-js.git",
+    "directory": "packages/mdip-agent-kit"
+  },
+  "homepage": "https://selfid.com",
+  "bugs": {
+    "url": "https://github.com/selfidhq/siwys-js/issues"
+  },
+  "author": "SELF <https://selfid.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "mdip-agent": "bin/mdip-agent.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "scripts/",
+    "examples/",
+    "vectors/",
+    "test/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "AGENTS.md",
+    "llms.txt"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "bash test/run-vectors.sh && node --test test/unit.test.mjs",
+    "test:vectors": "bash test/run-vectors.sh",
+    "test:e2e": "bash test/e2e.sh"
+  },
+  "dependencies": {
+    "@mdip/cipher": "2.2.0",
+    "@mdip/gatekeeper": "2.2.0",
+    "@mdip/keymaster": "2.2.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

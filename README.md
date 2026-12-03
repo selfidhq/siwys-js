@@ -11,6 +11,7 @@ SIWYS-JS is a monorepo designed to support Self's JavaScript and TypeScript pack
 | [`@yourself_id/siwys-api-js`](packages/api-js/README.md) | `packages/api-js` | Node.js backend SDK for Keymaster, Gatekeeper client, challenges, and verifiable credentials. |
 | [`@yourself_id/siwys-react-js`](packages/react-js/README.md) | `packages/react-js` | React component library for web authentication (`SignInWithYourSelf`, `ConnectYourSelf`, QR code, branded buttons). |
 | [`@yourself_id/siwys-react-native`](packages/react-native/README.md) | `packages/react-native` | React Native client SDK for iOS and Android identity and wallet operations. |
+| [`@yourself_id/mdip-agent-kit`](packages/mdip-agent-kit/README.md) | `packages/mdip-agent-kit` | CLI and Node.js library giving AI agents their own `did:mdip` decentralized identity, signed claims, challenge/response authentication, credentials, and backups. |
 
 ## Documentation for AI Coding Agents
 

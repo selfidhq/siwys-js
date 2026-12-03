@@ -1,0 +1,18 @@
+{
+  "WARNING": "PUBLIC TEST KEY - private part is published on purpose; never use it",
+  "label": "mdip-agent-kit kav-1 PUBLIC TEST KEY - never use for anything real",
+  "privateJwk": {
+    "crv": "secp256k1",
+    "d": "wUM-07ytt5YUDDvb5pRpj3C6HPH1f05OWreJwiouNzI",
+    "kty": "EC",
+    "x": "oHkFvCmbWtTbv23XnA3GxISuOAevKWhEqIc6gTrGz3s",
+    "y": "f03etbi1OB3A5-7hizstgooDg8O51i7J3bpDY7iDZ8M"
+  },
+  "privateKeyHex": "c1433ed3bcadb796140c3bdbe694698f70ba1cf1f57f4e4e5ab789c22a2e3732",
+  "publicJwk": {
+    "crv": "secp256k1",
+    "kty": "EC",
+    "x": "oHkFvCmbWtTbv23XnA3GxISuOAevKWhEqIc6gTrGz3s",
+    "y": "f03etbi1OB3A5-7hizstgooDg8O51i7J3bpDY7iDZ8M"
+  }
+}

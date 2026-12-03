@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - 'all'
+          - '@yourself_id/mdip-agent-kit'
           - '@yourself_id/siwys-api-js'
           - '@yourself_id/siwys-react-js'
           - '@yourself_id/siwys-react-native'

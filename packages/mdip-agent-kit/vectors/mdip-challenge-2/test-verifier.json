@@ -1,0 +1,21 @@
+{
+  "WARNING": "PUBLIC TEST VERIFIER - wallet mnemonic and private key are published on purpose; never use them",
+  "derivationPath": "m/44'/0'/0'/0/0",
+  "did": "did:mdip:z3v8AuabH5z2RyBFCP8KzhS98jSL8Y62JPfis8EJiBo6io6QoRA",
+  "label": "mdip-agent-kit mdip-challenge-2 PUBLIC TEST VERIFIER - never use for anything real",
+  "mnemonic": "two sugar fold avoid decrease tape quiz enter suspect spring friend ensure",
+  "mnemonicEntropy": "first 16 bytes of sha256(label)",
+  "privateJwk": {
+    "crv": "secp256k1",
+    "d": "DHF4kSOAUJgtlziC5guj0_Op1aKqKH3NdVLsvTXTKto",
+    "kty": "EC",
+    "x": "bX9BWDIW4h1PY9G4HW9oHdcbtn1497wT8Sn5I7pUYFU",
+    "y": "rOgfOT0uSEnru8NPqXEF621htZn8LayC35uN4lmOOe0"
+  },
+  "publicJwk": {
+    "crv": "secp256k1",
+    "kty": "EC",
+    "x": "bX9BWDIW4h1PY9G4HW9oHdcbtn1497wT8Sn5I7pUYFU",
+    "y": "rOgfOT0uSEnru8NPqXEF621htZn8LayC35uN4lmOOe0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "challenge": "did:mdip:z3v8AuabdK9jyaLmHoWNumjBkU7wTZSUZJTBepL9QQZEqXMxCgq",
+  "credentials": [],
+  "fulfilled": 0,
+  "match": true,
+  "requested": 0,
+  "responder": "did:mdip:z3v8AuaTpa2sv416LhYnLLghNPBiqiByPhgPCMyJDvh3nEWX1AQ",
+  "responseNonce": "ui6M_7_U7KqOgZVTTk4k0uxGnr6mz5J9G40vOle7JyQQ",
+  "vps": []
+}

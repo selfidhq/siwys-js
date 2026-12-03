@@ -40,7 +40,7 @@ git push -u origin release-0.37.0
 
 | Input | Options | Description |
 |---|---|---|
-| **Package to publish** | `all`, `@selfidhq/siwys-api-js`, `@selfidhq/siwys-react-js`, `@selfidhq/siwys-react-native` | Select `all` or target an individual package. |
+| **Package to publish** | `all`, `@selfidhq/mdip-agent-kit`, `@selfidhq/siwys-api-js`, `@selfidhq/siwys-react-js`, `@selfidhq/siwys-react-native` | Select `all` or target an individual package. |
 | **Version bump type** | `patch`, `minor`, `major`, `graduate`, `prerelease`, `prepatch`, `preminor`, `premajor`, `none` | See [Version Bump Breakdown](#version-bump-breakdown) below. |
 | **Pre-release identifier** | `beta` (default), `alpha`, `rc`, `none` | Identifier used for pre-releases and npm dist-tags. |
 

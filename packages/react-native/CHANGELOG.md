@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.42.0](https://github.com/selfidhq/siwys-js/compare/@yourself_id/siwys-react-native@0.38.0...@yourself_id/siwys-react-native@0.42.0) (2026-12-03)
+
+
+### Features
+
+* **api-js,react-native:** support accepted attesters in createChallenge ([#107](https://github.com/selfidhq/siwys-js/issues/107)) ([faa6557](https://github.com/selfidhq/siwys-js/commit/faa65574a44b4fe1a29d4a2d4cc2a37f547a0a4d))
+
+
+
+
+
 # [0.41.0](https://github.com/selfidhq/siwys-js/compare/@yourself_id/siwys-react-native@0.38.0...@yourself_id/siwys-react-native@0.41.0) (2026-12-02)
 
 

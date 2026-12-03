@@ -59,6 +59,7 @@ Partners often implement both sequentially:
 | `packages/api-js` | `@yourself_id/siwys-api-js` | Node.js | Backend SDK for Keymaster (embedded or client), Gatekeeper client, challenges, and credentials. |
 | `packages/react-js` | `@yourself_id/siwys-react-js` | Browser (React 18+) | Turnkey authentication UI (`<SignInWithYourSelf />`, `<ConnectYourSelf />`, `<QRCode />`, branded buttons). |
 | `packages/react-native` | `@yourself_id/siwys-react-native` | iOS & Android | Mobile-native Keymaster & Gatekeeper client using `@noble/*` pure JS cryptography. |
+| `packages/mdip-agent-kit` | `@yourself_id/mdip-agent-kit` | Node.js (22+) / CLI | CLI (`mdip-agent`) and library giving AI agents their own `did:mdip` identity, signed claims, challenge/response auth, delegated credentials, and backups. |
 | `demo/backend` | N/A | Node.js (Express) | Reference backend showing challenge creation, response verification, and wallet persistence. |
 | `demo/app` | N/A | React (Vite) | Reference web frontend using `@yourself_id/siwys-react-js`. |
 
@@ -320,3 +321,4 @@ Agents running commands in this monorepo should use:
   - `cd packages/api-js && yarn test`
   - `cd packages/react-js && yarn test`
   - `cd packages/react-native && yarn test`
+  - `cd packages/mdip-agent-kit && yarn test`

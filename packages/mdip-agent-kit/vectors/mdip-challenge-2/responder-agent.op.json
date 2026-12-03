@@ -1,0 +1,21 @@
+{
+  "created": "2026-10-26T16:52:15.961Z",
+  "mdip": {
+    "prefix": "did:mdip",
+    "registry": "hyperswarm",
+    "type": "agent",
+    "version": 1
+  },
+  "publicJwk": {
+    "crv": "secp256k1",
+    "kty": "EC",
+    "x": "8pjNHCsnPMrvIaPpahoe3i24dI6HW1dUNVMRPKpOUHo",
+    "y": "K_GcL32twYMH3Wt9ppOraKQJVxwzvuITcVTHhkAAo_k"
+  },
+  "signature": {
+    "hash": "8dd03638585ae9879f90443387231f079686539fdf23202fd77f8e9c64cebab1",
+    "signed": "2026-10-26T16:52:15.962Z",
+    "value": "b4b9fc978e4241368cf1a0cfc87d917c4c79ebcd3bb1dfc79bed3493f28bcc381987fbf8e58bea2a95c399d2a0c771d5825f043441aadeb54ba617dcb55e1566"
+  },
+  "type": "create"
+}

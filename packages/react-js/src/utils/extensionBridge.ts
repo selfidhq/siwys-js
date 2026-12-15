@@ -37,6 +37,14 @@ interface ExtensionSignInRequest {
   };
 }
 
+interface ExtensionReceiveRequest {
+  attestationUrl: string;
+  partner?: {
+    name: string;
+    imageUrl?: string;
+  };
+}
+
 interface ExtensionStatusMessage {
   requestId: string;
   status: ExtensionStatus;
@@ -51,6 +59,7 @@ const EXTENSION_BRIDGE = {
   messages: {
     detect: "self-id:extension:detect",
     signIn: "self-id:extension:sign-in",
+    receive: "self-id:extension:receive",
     cancel: "self-id:extension:cancel",
     available: "self-id:extension:available",
     status: "self-id:extension:status",
@@ -62,6 +71,7 @@ const EXTENSION_SOURCE = EXTENSION_BRIDGE.extensionSource;
 const BRIDGE_VERSION = EXTENSION_BRIDGE.version;
 const DEFAULT_DETECTION_TIMEOUT_MS = 750;
 const DEFAULT_SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
+const DEFAULT_RECEIVE_TIMEOUT_MS = 10 * 1000;
 const PARTNER_NAME_MAX_LENGTH = 80;
 const PARTNER_IMAGE_MAX_LENGTH = 2048;
 const REQUEST_EXPIRED_MESSAGE = "The request expired.";
@@ -81,9 +91,10 @@ interface ExtensionBridgeRequest {
   type:
     | typeof EXTENSION_BRIDGE.messages.detect
     | typeof EXTENSION_BRIDGE.messages.signIn
+    | typeof EXTENSION_BRIDGE.messages.receive
     | typeof EXTENSION_BRIDGE.messages.cancel;
   requestId: string;
-  payload?: ExtensionSignInRequest;
+  payload?: ExtensionSignInRequest | ExtensionReceiveRequest;
 }
 
 interface ExtensionBridgeResponse {
@@ -471,6 +482,77 @@ export const requestExtensionSignIn = (
     source: SDK_SOURCE,
     version: BRIDGE_VERSION,
     type: EXTENSION_BRIDGE.messages.signIn,
+    requestId,
+    payload: request,
+  };
+  window.postMessage(bridgeRequest, window.location.origin);
+
+  const cleanup = () => {
+    window.clearTimeout(timeout);
+    window.removeEventListener("message", handleMessage);
+    if (isSettled) return;
+    isSettled = true;
+    const cancelRequest: ExtensionBridgeRequest = {
+      source: SDK_SOURCE,
+      version: BRIDGE_VERSION,
+      type: EXTENSION_BRIDGE.messages.cancel,
+      requestId,
+    };
+    window.postMessage(cancelRequest, window.location.origin);
+  };
+
+  return cleanup;
+};
+
+export const requestExtensionReceive = (
+  request: ExtensionReceiveRequest,
+  onStatus: (message: ExtensionStatusMessage) => void,
+  timeoutMs = DEFAULT_RECEIVE_TIMEOUT_MS
+): (() => void) => {
+  if (typeof window === "undefined") return () => {};
+
+  const requestId = createRequestId();
+  let isSettled = false;
+  const timeout = window.setTimeout(() => {
+    cleanup();
+    onStatus({
+      requestId,
+      status: "error",
+      code: EXTENSION_ERROR_CODE.timedOut,
+      error: REQUEST_TIMED_OUT_MESSAGE,
+    });
+  }, timeoutMs);
+
+  const handleMessage = (event: MessageEvent<unknown>) => {
+    if (event.source !== window || !isBridgeResponse(event.data)) return;
+    if (
+      event.data.type === EXTENSION_BRIDGE.messages.status &&
+      event.data.requestId === requestId &&
+      event.data.status
+    ) {
+      if (
+        event.data.status === "pending" ||
+        event.data.status === "approved" ||
+        event.data.status === "rejected" ||
+        event.data.status === "error"
+      ) {
+        isSettled = true;
+        window.clearTimeout(timeout);
+      }
+      onStatus({
+        requestId,
+        status: event.data.status,
+        error: event.data.error,
+        code: typeof event.data.code === "string" ? event.data.code : undefined,
+      });
+    }
+  };
+
+  window.addEventListener("message", handleMessage);
+  const bridgeRequest: ExtensionBridgeRequest = {
+    source: SDK_SOURCE,
+    version: BRIDGE_VERSION,
+    type: EXTENSION_BRIDGE.messages.receive,
     requestId,
     payload: request,
   };

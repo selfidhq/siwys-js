@@ -6,6 +6,8 @@ export type { RequestedCredential, SignInSession } from "./components/signin/Sig
 export { default as QRCode } from "./components/signin/QrCode";
 export type { QRCodeProps } from "./components/signin/QrCode";
 export { default as AttestToQRCode } from "./components/attest/AttestToQRCode";
+export { default as ReceiveMolecule } from "./components/receive/ReceiveMolecule";
+export type { ReceiveMoleculeProps } from "./components/receive/ReceiveMolecule";
 export type { AttestToQRCodeProps } from "./components/attest/AttestToQRCode";
 export { createAttestToUrl, DEFAULT_ATTEST_TO_BASE_URL } from "./utils/attestToUrl";
 export type { AttestToUrlOptions } from "./utils/attestToUrl";

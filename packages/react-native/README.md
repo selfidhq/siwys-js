@@ -1,4 +1,4 @@
-# @yourself_id/siwys-react-native
+# @selfidhq/siwys-react-native
 
 React Native client SDK for **Self ID** and the **Multi-Dimensional Identity Protocol (MDIP)**.
 
@@ -9,9 +9,9 @@ This package provides a mobile-native Keymaster implementation optimized for iOS
 ## Installation
 
 ```bash
-npm install @yourself_id/siwys-react-native
+npm install @selfidhq/siwys-react-native
 # or
-yarn add @yourself_id/siwys-react-native
+yarn add @selfidhq/siwys-react-native
 ```
 
 ### Dependencies & Crypto Support
@@ -48,7 +48,7 @@ import "react-native-get-random-values";
 Provide a custom persistence layer (`walletDb`) such as `react-native-mmkv`, `AsyncStorage`, or `react-native-keychain` to securely store the encrypted wallet on the mobile device:
 
 ```typescript
-import { KeymasterReactNative, KeymasterReactNativeConfig } from "@yourself_id/siwys-react-native";
+import { KeymasterReactNative, KeymasterReactNativeConfig } from "@selfidhq/siwys-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const WALLET_STORAGE_KEY = "@selfid/wallet";
@@ -101,7 +101,7 @@ await KeymasterReactNative.start();
 When a mobile app scans a SIWYS QR code or receives a deep-link containing a challenge DID, generate a signed response and submit it to the backend callback URL:
 
 ```typescript
-import { KeymasterReactNative } from "@yourself_id/siwys-react-native";
+import { KeymasterReactNative } from "@selfidhq/siwys-react-native";
 
 async function handleAuthentication(challengeDID: string, callbackUrl: string) {
   // 1. Generate cryptographic response signed by the active mobile identity
@@ -162,6 +162,6 @@ await KeymasterReactNative.newWallet(mnemonic, true);
 
 ## Related Documentation
 
-- [Backend SDK (`@yourself_id/siwys-api-js`)](../api-js/README.md)
-- [React Web SDK (`@yourself_id/siwys-react-js`)](../react-js/README.md)
+- [Backend SDK (`@selfidhq/siwys-api-js`)](../api-js/README.md)
+- [React Web SDK (`@selfidhq/siwys-react-js`)](../react-js/README.md)
 - [Keymaster Integration Guide](../../demo/README.md#integrating-keymaster)

@@ -1,11 +1,11 @@
 {
-  "name": "@yourself_id/siwys-react-js",
+  "name": "@selfidhq/siwys-react-js",
   "version": "0.37.0",
   "description": "A React component library",
   "repository": {
     "type": "git",
     "url": "https://github.com/selfidhq/siwys-js.git",
-    "directory": "packages/siwys-react-js"
+    "directory": "packages/react-js"
   },
   "main": "dist/index.js",
   "module": "dist/index.js",

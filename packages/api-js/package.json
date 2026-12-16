@@ -1,11 +1,11 @@
 {
-  "name": "@yourself_id/siwys-api-js",
+  "name": "@selfidhq/siwys-api-js",
   "version": "0.40.0",
   "description": "A React component library",
   "repository": {
     "type": "git",
     "url": "https://github.com/selfidhq/siwys-js.git",
-    "directory": "packages/siwys-api-js"
+    "directory": "packages/api-js"
   },
   "type": "module",
   "main": "./dist/index.cjs",

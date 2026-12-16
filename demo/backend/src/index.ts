@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 
 import { startKeymaster } from "./services/keymaster.js";
-import { Keymaster } from "@yourself_id/siwys-api-js";
+import { Keymaster } from "@selfidhq/siwys-api-js";
 import { loadWallet, saveWallet, updateWallet } from "./services/wallet.js";
 import { writeToDb } from "./services/db.js";
 

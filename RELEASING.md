@@ -40,7 +40,7 @@ git push -u origin release-0.37.0
 
 | Input | Options | Description |
 |---|---|---|
-| **Package to publish** | `all`, `@yourself_id/siwys-api-js`, `@yourself_id/siwys-react-js`, `@yourself_id/siwys-react-native` | Select `all` or target an individual package. |
+| **Package to publish** | `all`, `@selfidhq/siwys-api-js`, `@selfidhq/siwys-react-js`, `@selfidhq/siwys-react-native` | Select `all` or target an individual package. |
 | **Version bump type** | `patch`, `minor`, `major`, `graduate`, `prerelease`, `prepatch`, `preminor`, `premajor`, `none` | See [Version Bump Breakdown](#version-bump-breakdown) below. |
 | **Pre-release identifier** | `beta` (default), `alpha`, `rc`, `none` | Identifier used for pre-releases and npm dist-tags. |
 
@@ -86,7 +86,7 @@ Once the workflow finishes successfully:
 
 Every pull request opened against `main` automatically runs the canary step:
 * Package versions are tagged with `<safe-branch-name>.<run-number>` (e.g., `0.36.1-my-feature.42`).
-* Published to npm with the npm dist-tag set to the branch name (`@yourself_id/siwys-api-js@my-feature`).
+* Published to npm with the npm dist-tag set to the branch name (`@selfidhq/siwys-api-js@my-feature`).
 * Canary releases never modify git tags or push commits to the branch.
 
 ---

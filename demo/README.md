@@ -134,12 +134,12 @@ A customizable flow for attesting and requesting data from users (e.g. verified 
 If you are partnering with Self and need to run your own Keymaster to issue credentials and create authentication challenges, there are two primary integration paths:
 
 ```
-┌─────────────────────────┐          ┌───────────────────────────────────┐
-│     Frontend App        │          │          SELF Mobile App          │
-│ (@yourself_id/react-js) │          │            (User Wallet)          │
-└────────────┬────────────┘          └─────────────────┬─────────────────┘
-             │ 1. Request Challenge / Poll Auth        │ 3. Callback / Verify Response
-             ▼                                         ▼
+┌─────────────────────────────┐      ┌───────────────────────────────────┐
+│        Frontend App         │      │          SELF Mobile App          │
+│ (@selfidhq/siwys-react-js)  │      │            (User Wallet)          │
+└──────────────┬──────────────┘      └─────────────────┬─────────────────┘
+               │ 1. Request Challenge / Poll Auth      │ 3. Callback / Verify Response
+               ▼                                       ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        Partner Backend API                             │
 │                  (POST /challenges, POST /login, etc.)                 │
@@ -149,7 +149,7 @@ If you are partnering with Self and need to run your own Keymaster to issue cred
            ▼                                                   ▼
      [Path A: Embedded]                               [Path B: Standalone]
   Keymaster in-process via                      Keymaster Docker Container
-  @yourself_id/siwys-api-js                     via KeychainMDIP/kc (:4226)
+  @selfidhq/siwys-api-js                        via KeychainMDIP/kc (:4226)
            │                                                   │
            └─────────────────────────┬─────────────────────────┘
                                      ▼
@@ -163,10 +163,10 @@ If you are partnering with Self and need to run your own Keymaster to issue cred
 #### Path A: Embedded In-Process (`Keymaster`)
 Best for Node.js / TypeScript backends that prefer running Keymaster inside the existing application process without maintaining an extra container service.
 
-* **How it works:** Keymaster runs directly inside your Node.js process using `@yourself_id/siwys-api-js`.
+* **How it works:** Keymaster runs directly inside your Node.js process using `@selfidhq/siwys-api-js`.
 * **Initialization:**
   ```typescript
-  import { Keymaster } from "@yourself_id/siwys-api-js";
+  import { Keymaster } from "@selfidhq/siwys-api-js";
   import { saveWallet, loadWallet, updateWallet } from "./services/wallet.js";
 
   Keymaster.initialize({
@@ -215,7 +215,7 @@ Best for polyglot backends (Go, Python, Java, etc.) or microservice environments
   ```
 * **Connecting from your application:**
   ```typescript
-  import { KeymasterExternalClient } from "@yourself_id/siwys-api-js";
+  import { KeymasterExternalClient } from "@selfidhq/siwys-api-js";
 
   const keymaster = new KeymasterExternalClient({
     keymasterConfig: {
@@ -265,17 +265,17 @@ Your backend keeps Keymaster private and exposes application-level routes:
 
 ### Frontend Integration
 
-Install the `@yourself_id/react-js` package:
+Install the `@selfidhq/siwys-react-js` package:
 
 ```bash
-npm install @yourself_id/react-js
+npm install @selfidhq/siwys-react-js
 ```
 
 #### Option 1: Drop-in Managed Component (`SignInWithYourSelf`)
 Handles challenge creation, QR code rendering, and polling automatically:
 
 ```tsx
-import { SignInWithYourSelf } from "@yourself_id/react-js";
+import { SignInWithYourSelf } from "@selfidhq/siwys-react-js";
 
 export function Login() {
   return (

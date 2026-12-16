@@ -58,8 +58,8 @@ Ask the user one focused question at a time using the `ask_user` tool (with mult
 ### Question 5: Frontend Technology (if auth is involved)
 * **Question:** "What frontend framework are you using?"
 * **Choices:**
-  - "React web application (`@yourself_id/siwys-react-js`) (Recommended)"
-  - "React Native mobile app (`@yourself_id/siwys-react-native`)"
+  - "React web application (`@selfidhq/siwys-react-js`) (Recommended)"
+  - "React Native mobile app (`@selfidhq/siwys-react-native`)"
   - "Custom / API only"
 
 ### Question 6: Target Environment
@@ -89,8 +89,8 @@ Once configuration is confirmed, proceed with surgical code generation tailored 
 
 1. **Install Dependencies:**
    ```bash
-   yarn add @yourself_id/siwys-api-js
-   # or npm install @yourself_id/siwys-api-js
+   yarn add @selfidhq/siwys-api-js
+   # or npm install @selfidhq/siwys-api-js
    ```
 
 2. **Generate Wallet Persistence Adapter (`src/services/wallet.ts`):**
@@ -127,7 +127,7 @@ Once configuration is confirmed, proceed with surgical code generation tailored 
    ```
 
 2. **Client Wrapper:**
-   Scaffold client using `KeymasterExternalClient` from `@yourself_id/siwys-api-js` pointing to `http://keymaster:4226`.
+   Scaffold client using `KeymasterExternalClient` from `@selfidhq/siwys-api-js` pointing to `http://keymaster:4226`.
 
 ---
 
@@ -135,7 +135,7 @@ Once configuration is confirmed, proceed with surgical code generation tailored 
 
 1. **Install Dependencies:**
    ```bash
-   yarn add @yourself_id/siwys-react-js styled-components
+   yarn add @selfidhq/siwys-react-js styled-components
    ```
 
 2. **Scaffold Sign-In Component:**

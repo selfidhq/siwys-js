@@ -11,9 +11,9 @@ on:
         type: choice
         options:
           - 'all'
-          - '@yourself_id/siwys-api-js'
-          - '@yourself_id/siwys-react-js'
-          - '@yourself_id/siwys-react-native'
+          - '@selfidhq/siwys-api-js'
+          - '@selfidhq/siwys-react-js'
+          - '@selfidhq/siwys-react-native'
       version:
         description: 'Version bump type'
         required: true

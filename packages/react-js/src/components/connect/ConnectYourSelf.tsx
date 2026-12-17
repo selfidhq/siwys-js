@@ -43,7 +43,7 @@ interface ConnectYourSelfPropsBase {
   extensionConfig?: ExtensionBridgeConfig | false;
   /** Name and image the extension shows for this app. */
   partner?: ExtensionPartner;
-  /** Schemas, and optional issuers, to include when this component creates the challenge. */
+  /** Schemas, and optional attesters, to include when this component creates the challenge. */
   requestedCredentials?: RequestedCredential[];
   /** Called with the person's DID when the poll reports a match. */
   onConnected?: (session: SignInSession) => void;

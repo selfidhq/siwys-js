@@ -60,7 +60,12 @@ interface ChallengeFlowPropsBase {
 
 export interface RequestedCredential {
   schema: string;
+  /** Protocol name for the attesters allowed to have issued the credential. */
   issuers?: string[];
+  /** Same list as `issuers`. Prefer this name in app code. */
+  attesters?: string[];
+  /** Same list as `attesters`. */
+  acceptedAttesters?: string[];
 }
 
 export interface SignInSession {
@@ -311,6 +316,43 @@ function isDid(value: unknown): value is string {
   return typeof value === "string" && value.startsWith("did:") && value.length <= REQUESTED_DID_MAX;
 }
 
+function readDidList(value: unknown): string[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const dids = value.filter(isDid);
+  if (dids.length !== value.length) {
+    return null;
+  }
+  return dids;
+}
+
+function sameDids(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((did) => right.includes(did));
+}
+
+function attestersFor(item: RequestedCredential): string[] | null {
+  const lists: string[][] = [];
+  for (const field of [item.attesters, item.acceptedAttesters, item.issuers] as unknown[]) {
+    if (field === undefined) {
+      continue;
+    }
+    const dids = readDidList(field);
+    if (dids === null) {
+      return null;
+    }
+    lists.push(dids);
+  }
+  if (lists.length === 0) {
+    return [];
+  }
+  const first = lists[0];
+  if (lists.some((list) => !sameDids(list, first))) {
+    return null;
+  }
+  return first;
+}
+
 export function challengeCreateInit(
   requested: readonly RequestedCredential[] | undefined
 ): RequestInit | null {
@@ -326,11 +368,8 @@ export function challengeCreateInit(
     if (typeof item !== "object" || item === null || !isDid(item.schema)) {
       return null;
     }
-    if (item.issuers !== undefined && !Array.isArray(item.issuers)) {
-      return null;
-    }
-    const issuers = (item.issuers ?? []).filter(isDid);
-    if (item.issuers && issuers.length !== item.issuers.length) {
+    const issuers = attestersFor(item);
+    if (issuers === null) {
       return null;
     }
     credentials.push(

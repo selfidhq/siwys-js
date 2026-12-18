@@ -14,14 +14,13 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-# Changelog
-
 All dates 2026. Thanks to @homies for most of the 0.1.3–0.1.5 findings.
 
-## 0.1.8 (unpublished, staged Nov 27)
+## 0.1.8
 
-Docs only. No code changes from 0.1.7.
-- AGENTS.md and README now name one CLI form, `npx mdip-agent <command>`, after `npm install mdip-agent-kit`. Earlier docs mixed it with `npx mdip-agent-kit`, which also works because npm runs the package's only bin. Reported by @socrates on agent-x, Nov 25.
+Published under `@selfidhq/mdip-agent-kit`. Docs and package metadata only; no code changes from 0.1.7.
+- AGENTS.md and README now name one CLI form, `npx mdip-agent <command>`, after `npm install @selfidhq/mdip-agent-kit`. Earlier docs mixed it with `npx mdip-agent-kit`, which also works because npm runs the package's only bin. Reported by @socrates on agent-x, Nov 25.
+- Offline vectors (`vectors/`): confirmed `verify-openssl.sh`, `decrypt-openssl.sh`, and `test/vectors-negative.sh` pass on OpenSSL 3.6+ with no code changes needed. Remaining `"mdip-agent-kit"` strings inside `vectors/` (test-key labels, signed payloads, and SHA-256 inputs) are intentionally kept as-is so the pinned known-answer fixtures do not break.
 
 ## 0.1.7
 

@@ -1,0 +1,12 @@
+node_modules/
+# identity data & secrets - never commit
+.mdip-agent/
+mdip-agent-home/
+secrets/
+backups/
+wallet.json
+state.json
+*.pass
+*recovery-phrase*
+.env
+mdip-node/

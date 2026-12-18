@@ -1,0 +1,13 @@
+{
+  "challenge": "did:mdip:z3v8AuaUJbQT6UJRU58Bv8wWKZWCijUQwgej1cNjgoExXZLpeAM",
+  "credentials": [],
+  "expiry": {
+    "ok": true
+  },
+  "fulfilled": 0,
+  "match": true,
+  "requested": 0,
+  "responder": "did:mdip:z3v8AuafFPtizoWoRCuV71sNVen1MUCrFuvfFNjhrYmasfnEFy6",
+  "responseNonce": "ux7adN66ROY2r76oL-nlwCLGhw-lAKTrQL0Bem1FWGfA",
+  "vps": []
+}

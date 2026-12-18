@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styled from "styled-components";
-import { SignInWithYourSelf, ConnectYourSelf } from "@yourself_id/react-js";
+import { SignInWithYourSelf, ConnectYourSelf } from "@selfidhq/siwys-react-js";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3001";
 

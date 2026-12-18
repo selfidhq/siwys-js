@@ -453,6 +453,15 @@
   resolved "https://registry.yarnpkg.com/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.24.3.tgz#7687335781efe6bee14d6ed8eff9746a9f24c9cd"
   integrity sha512-HGZgRFFYrMrP3TJlq58nR1xy8zHKId25vhmm5S9jETEfDf6xybPxsavFTJaufe2zgOGYJBskGlj49CwtEuFhWQ==
 
+"@selfidhq/siwys-react-js@file:../../packages/react-js":
+  version "0.37.0"
+  dependencies:
+    "@fontsource/inter" "^5.2.5"
+    qrcode.react "^4.0.1"
+    react "^18.3.1"
+    react-dom "^18.3.1"
+    styled-components "^6.1.13"
+
 "@types/babel__core@^7.20.5":
   version "7.20.5"
   resolved "https://registry.yarnpkg.com/@types/babel__core/-/babel__core-7.20.5.tgz#3df15f27ba85319caa07ba08d0721889bb39c017"
@@ -519,15 +528,6 @@
     "@rolldown/pluginutils" "1.0.0-beta.27"
     "@types/babel__core" "^7.20.5"
     react-refresh "^0.17.0"
-
-"@yourself_id/react-js@file:../../packages/react-js":
-  version "0.32.0"
-  dependencies:
-    "@fontsource/inter" "^5.2.5"
-    qrcode.react "^4.0.1"
-    react "^18.3.1"
-    react-dom "^18.3.1"
-    styled-components "^6.1.13"
 
 browserslist@^4.24.0:
   version "4.24.2"

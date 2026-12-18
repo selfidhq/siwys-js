@@ -1,4 +1,4 @@
-# @yourself_id/siwys-react-js
+# @selfidhq/siwys-react-js
 
 React components for Sign in with your SELF.
 
@@ -65,9 +65,9 @@ Many partners use both components together in a chained lifecycle:
 ## Installation
 
 ```bash
-npm install @yourself_id/siwys-react-js styled-components
+npm install @selfidhq/siwys-react-js styled-components
 # or
-yarn add @yourself_id/siwys-react-js styled-components
+yarn add @selfidhq/siwys-react-js styled-components
 ```
 
 > **Note:** `styled-components` (v6+) and `react` (v18+) are required peer dependencies.
@@ -94,7 +94,7 @@ This is the recommended approach for most web apps. It automatically calls your 
 
 ```tsx
 import React from "react";
-import { SignInWithYourSelf } from "@yourself_id/siwys-react-js";
+import { SignInWithYourSelf } from "@selfidhq/siwys-react-js";
 
 export function LoginCard() {
   return (
@@ -122,7 +122,7 @@ Use this when the app needs a credential, not only a login. The button and guide
 
 ```tsx
 import React from "react";
-import { ConnectYourSelf } from "@yourself_id/siwys-react-js";
+import { ConnectYourSelf } from "@selfidhq/siwys-react-js";
 
 export function ConnectCard() {
   return (
@@ -151,7 +151,7 @@ If you want complete control over challenge fetching, polling lifecycle, or cust
 
 ```tsx
 import React, { useState, useEffect } from "react";
-import { QRCode, CysButton } from "@yourself_id/siwys-react-js";
+import { QRCode, CysButton } from "@selfidhq/siwys-react-js";
 
 export function CustomAuth() {
   const [challengeData, setChallengeData] = useState<{ challenge: string; challengeUrl: string } | null>(null);
@@ -183,7 +183,7 @@ You can use the standalone buttons to trigger custom modal dialogs or authentica
 
 ```tsx
 import React from "react";
-import { SiwysButton, CysButton } from "@yourself_id/siwys-react-js";
+import { SiwysButton, CysButton } from "@selfidhq/siwys-react-js";
 
 export function AuthButtons() {
   return (
@@ -278,6 +278,6 @@ Uses [SVGR](https://react-svgr.com/) to transform SVGs into React components.
 
 ## Related Documentation
 
-- [Backend SDK (`@yourself_id/siwys-api-js`)](../api-js/README.md)
-- [React Native SDK (`@yourself_id/siwys-react-native`)](../react-native/README.md)
+- [Backend SDK (`@selfidhq/siwys-api-js`)](../api-js/README.md)
+- [React Native SDK (`@selfidhq/siwys-react-native`)](../react-native/README.md)
 - [Full Keymaster Integration Guide](../../demo/README.md#integrating-keymaster)

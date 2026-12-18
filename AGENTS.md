@@ -18,7 +18,7 @@ The ecosystem contains three key tiers:
 ```
 ┌─────────────────────────────────┐           ┌───────────────────────────────────┐
 │     User Web / Mobile App       │           │          SELF Mobile App          │
-│ (@yourself_id/siwys-react-js)   │           │        (User Identity & Keys)     │
+│ (@selfidhq/siwys-react-js)      │           │        (User Identity & Keys)     │
 └────────────────┬────────────────┘           └─────────────────┬─────────────────┘
                  │ 1. Request Challenge / Poll                  │ 3. Post Response
                  ▼                                              ▼
@@ -31,7 +31,7 @@ The ecosystem contains three key tiers:
                ▼                                                   ▼
      [Option 1: Embedded]                                [Option 2: Standalone]
 Keymaster in-process via                      Keymaster REST Microservice
-@yourself_id/siwys-api-js                     via Docker container (:4226)
+@selfidhq/siwys-api-js                        via Docker container (:4226)
 (Keymaster class)                             (KeymasterExternalClient class)
                │                                                   │
                └─────────────────────────┬─────────────────────────┘
@@ -56,11 +56,11 @@ Partners often implement both sequentially:
 
 | Package Directory | NPM Package Name | Environment | Description |
 |---|---|---|---|
-| `packages/api-js` | `@yourself_id/siwys-api-js` | Node.js | Backend SDK for Keymaster (embedded or client), Gatekeeper client, challenges, and credentials. |
-| `packages/react-js` | `@yourself_id/siwys-react-js` | Browser (React 18+) | Turnkey authentication UI (`<SignInWithYourSelf />`, `<ConnectYourSelf />`, `<QRCode />`, branded buttons). |
-| `packages/react-native` | `@yourself_id/siwys-react-native` | iOS & Android | Mobile-native Keymaster & Gatekeeper client using `@noble/*` pure JS cryptography. |
+| `packages/api-js` | `@selfidhq/siwys-api-js` | Node.js | Backend SDK for Keymaster (embedded or client), Gatekeeper client, challenges, and credentials. |
+| `packages/react-js` | `@selfidhq/siwys-react-js` | Browser (React 18+) | Turnkey authentication UI (`<SignInWithYourSelf />`, `<ConnectYourSelf />`, `<QRCode />`, branded buttons). |
+| `packages/react-native` | `@selfidhq/siwys-react-native` | iOS & Android | Mobile-native Keymaster & Gatekeeper client using `@noble/*` pure JS cryptography. |
 | `demo/backend` | N/A | Node.js (Express) | Reference backend showing challenge creation, response verification, and wallet persistence. |
-| `demo/app` | N/A | React (Vite) | Reference web frontend using `@yourself_id/siwys-react-js`. |
+| `demo/app` | N/A | React (Vite) | Reference web frontend using `@selfidhq/siwys-react-js`. |
 
 ---
 
@@ -75,12 +75,12 @@ Partners often implement both sequentially:
 Partners need a running Keymaster instance to sign operations, create challenges, and issue credentials. Choose the path that matches the partner's architecture:
 
 #### Path A: Embedded Keymaster (Node.js Process)
-Use the `Keymaster` singleton from `@yourself_id/siwys-api-js`.
+Use the `Keymaster` singleton from `@selfidhq/siwys-api-js`.
 
 **Agent Requirement:** Always provide a durable `walletDb` (`saveWallet`, `loadWallet`, `updateWallet`). If omitted or transient, Keymaster generates a brand new wallet and DID on every server restart, causing authentication failures and data loss.
 
 ```typescript
-import { Keymaster } from "@yourself_id/siwys-api-js";
+import { Keymaster } from "@selfidhq/siwys-api-js";
 import { saveWallet, loadWallet, updateWallet } from "./services/walletStore";
 
 Keymaster.initialize({
@@ -121,7 +121,7 @@ When the partner backend is written in Python, Go, Java, or runs in a microservi
    ```
 2. In Node.js services, connect via `KeymasterExternalClient`:
    ```typescript
-   import { KeymasterExternalClient } from "@yourself_id/siwys-api-js";
+   import { KeymasterExternalClient } from "@selfidhq/siwys-api-js";
 
    const keymaster = new KeymasterExternalClient({
      keymasterConfig: { url: "http://keymaster:4226" },
@@ -138,11 +138,11 @@ When the partner backend is written in Python, Go, Java, or runs in a microservi
 Once Keymaster is running (via Recipe 1), implement the end-to-end login flow:
 
 #### Step 2.1: Backend Challenge and Verification Endpoints
-Use `@yourself_id/siwys-api-js` to handle challenges and callbacks:
+Use `@selfidhq/siwys-api-js` to handle challenges and callbacks:
 
 ```typescript
 import express from "express";
-import { Keymaster } from "@yourself_id/siwys-api-js";
+import { Keymaster } from "@selfidhq/siwys-api-js";
 
 const app = express();
 app.use(express.json());
@@ -196,11 +196,11 @@ app.get("/api/check-auth", (req, res) => {
 ```
 
 #### Step 2.2: Frontend Sign-In Component
-Install `@yourself_id/siwys-react-js` and `styled-components` in the React app:
+Install `@selfidhq/siwys-react-js` and `styled-components` in the React app:
 
 ```tsx
 import React from "react";
-import { SignInWithYourSelf } from "@yourself_id/siwys-react-js";
+import { SignInWithYourSelf } from "@selfidhq/siwys-react-js";
 
 export function LoginPage() {
   const handleSuccess = (userSession: any) => {
@@ -228,7 +228,7 @@ export function LoginPage() {
 Partners issuing credentials to users (e.g. membership cards, certifications, employee badges):
 
 ```typescript
-import { Keymaster } from "@yourself_id/siwys-api-js";
+import { Keymaster } from "@selfidhq/siwys-api-js";
 
 async function issueMembershipCredential(userDid: string, memberData: Record<string, unknown>) {
   // 1. Bind credential to user's DID against schema
@@ -259,7 +259,7 @@ async function issueMembershipCredential(userDid: string, memberData: Record<str
 In mobile applications (wallet apps or native apps responding to challenges):
 
 ```typescript
-import { KeymasterReactNative } from "@yourself_id/siwys-react-native";
+import { KeymasterReactNative } from "@selfidhq/siwys-react-native";
 
 // Initialize mobile Keymaster (using AsyncStorage, MMKV, or SecureStore for walletDb)
 KeymasterReactNative.initialize({
@@ -299,7 +299,7 @@ When generating or modifying code in projects utilizing these SDKs, coding agent
    The `callback` property passed to `createChallenge({ callback })` must be a URL accessible by the user's mobile device. For local development, agents should configure `ngrok` or tunneling so mobile devices can reach the backend.
 
 4. **Peer Dependencies:**
-   `@yourself_id/siwys-react-js` requires `styled-components` (v6+) and `react` (v18+).
+   `@selfidhq/siwys-react-js` requires `styled-components` (v6+) and `react` (v18+).
 
 5. **Commit Message Conventions:**
    This monorepo enforces conventional commits (`type(scope): description`). When creating commits or PRs:

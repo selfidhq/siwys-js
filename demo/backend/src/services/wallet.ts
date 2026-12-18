@@ -1,5 +1,5 @@
 import fs from "fs";
-import type { StoredWallet } from "@yourself_id/siwys-api-js";
+import type { StoredWallet } from "@selfidhq/siwys-api-js";
 
 const dataFolder = "data";
 const walletName = `${dataFolder}/wallet.json`;

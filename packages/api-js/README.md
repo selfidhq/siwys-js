@@ -1,4 +1,4 @@
-# @yourself_id/siwys-api-js
+# @selfidhq/siwys-api-js
 
 Node.js backend SDK for **Sign In With YourSelf (SIWYS)** and the **Multi-Dimensional Identity Protocol (MDIP)**.
 
@@ -14,9 +14,9 @@ This package provides the tools required for server-side operations, including:
 ## Installation
 
 ```bash
-npm install @yourself_id/siwys-api-js
+npm install @selfidhq/siwys-api-js
 # or
-yarn add @yourself_id/siwys-api-js
+yarn add @selfidhq/siwys-api-js
 ```
 
 ---
@@ -43,7 +43,7 @@ Keymaster requires a persistence adapter (`WalletBase`) to store the encrypted w
 ```typescript
 // services/wallet.ts
 import fs from "fs";
-import type { StoredWallet } from "@yourself_id/siwys-api-js";
+import type { StoredWallet } from "@selfidhq/siwys-api-js";
 
 const WALLET_FILE = "./data/wallet.json";
 
@@ -78,7 +78,7 @@ export async function updateWallet(
 
 ```typescript
 // server.ts
-import { Keymaster } from "@yourself_id/siwys-api-js";
+import { Keymaster } from "@selfidhq/siwys-api-js";
 import { saveWallet, loadWallet, updateWallet } from "./services/wallet.js";
 
 async function setupKeymaster() {
@@ -115,7 +115,7 @@ setupKeymaster();
 Use this when you are running a standalone Keymaster container (such as the Docker image from [KeychainMDIP/kc](https://github.com/KeychainMDIP/kc)) on port 4226:
 
 ```typescript
-import { KeymasterExternalClient } from "@yourself_id/siwys-api-js";
+import { KeymasterExternalClient } from "@selfidhq/siwys-api-js";
 
 const keymasterClient = new KeymasterExternalClient({
   keymasterConfig: {
@@ -139,7 +139,7 @@ await keymasterClient.start();
 When a user visits your sign-in page, create a challenge and return the challenge data and QR code URL to the frontend:
 
 ```typescript
-import { Keymaster } from "@yourself_id/siwys-api-js";
+import { Keymaster } from "@selfidhq/siwys-api-js";
 
 app.post("/challenges", async (req, res) => {
   try {
@@ -162,7 +162,7 @@ app.post("/challenges", async (req, res) => {
 To only accept credentials (molecules) issued by Attesters you trust, list their DIDs in `attesters` for each requested schema. The wallet will only fulfill the challenge with a credential of that schema signed by one of them:
 
 ```typescript
-import { Keymaster, InvalidParameterError } from "@yourself_id/siwys-api-js";
+import { Keymaster, InvalidParameterError } from "@selfidhq/siwys-api-js";
 
 try {
   const challenge = await Keymaster.createChallenge({
@@ -280,6 +280,6 @@ interface SdkConfig {
 ## Related Documentation
 
 - [Keymaster Integration Guide](../../demo/README.md#integrating-keymaster)
-- [React Frontend SDK (`@yourself_id/siwys-react-js`)](../react-js/README.md)
-- [React Native SDK (`@yourself_id/siwys-react-native`)](../react-native/README.md)
+- [React Frontend SDK (`@selfidhq/siwys-react-js`)](../react-js/README.md)
+- [React Native SDK (`@selfidhq/siwys-react-native`)](../react-native/README.md)
 - [Reference Node & Docker Microservices (KeychainMDIP/kc)](https://github.com/KeychainMDIP/kc)

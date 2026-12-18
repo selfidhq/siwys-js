@@ -1,11 +1,11 @@
 {
-  "name": "@yourself_id/siwys-react-native",
+  "name": "@selfidhq/siwys-react-native",
   "version": "0.42.0",
   "description": "A React Native component library",
   "repository": {
     "type": "git",
     "url": "https://github.com/selfidhq/siwys-js.git",
-    "directory": "packages/siwys-react-native"
+    "directory": "packages/react-native"
   },
   "type": "module",
   "main": "./dist/index.cjs",

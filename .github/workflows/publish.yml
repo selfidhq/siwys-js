@@ -5,32 +5,18 @@ on:
     types: [opened, synchronize]
   workflow_dispatch:
     inputs:
-      package:
-        description: 'Package to publish'
+      release_type:
+        description: 'Release mode (auto detects changed packages and semver bumps from Conventional Commits)'
         required: true
+        default: 'auto'
         type: choice
         options:
-          - 'all'
-          - '@selfidhq/mdip-agent-kit'
-          - '@selfidhq/siwys-api-js'
-          - '@selfidhq/siwys-react-js'
-          - '@selfidhq/siwys-react-native'
-      version:
-        description: 'Version bump type'
-        required: true
-        type: choice
-        options:
-          - none          # Skip versioning
-          - graduate      # Beta → Stable
-          - patch         # Bug fixes
-          - minor         # New features
-          - major         # Breaking changes
-          - prerelease    # Increment beta
-          - prepatch      # New beta patch
-          - preminor      # New beta minor
-          - premajor      # New beta major
+          - auto
+          - prerelease
+          - graduate
+          - retry
       preid:
-        description: 'Pre-release identifier'
+        description: 'Pre-release identifier (used when release_type is prerelease)'
         required: false
         default: 'beta'
         type: choice
@@ -38,12 +24,12 @@ on:
           - beta
           - alpha
           - rc
-          - none
 
 permissions:
   contents: write
   id-token: write
   packages: write
+  pull-requests: write
 
 jobs:
   publish:
@@ -74,12 +60,7 @@ jobs:
 
       - name: Run Tests (Official Release)
         if: github.event_name == 'workflow_dispatch'
-        run: |
-          if [ "${{ github.event.inputs.package }}" = "all" ]; then
-            yarn lerna run test --sort --concurrency=1
-          else
-            yarn lerna run test --scope "${{ github.event.inputs.package }}" --include-dependencies --sort --concurrency=1
-          fi
+        run: yarn lerna run test --sort --concurrency=1
 
       - name: Publish Canary (Pull Request)
         if: github.event_name == 'pull_request'
@@ -116,34 +97,241 @@ jobs:
             --concurrency 1 \
             --yes
 
+      - name: Verify NPM Sync & Re-anchor Release Tags
+        if: github.event_name == 'workflow_dispatch' && inputs.release_type != 'retry'
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          const path = require("path");
+          const { execFileSync } = require("child_process");
+          const semver = require("semver");
+
+          function npmViewVersion(spec) {
+            try {
+              return execFileSync("npm", ["view", spec, "version"], {
+                encoding: "utf8",
+                stdio: ["ignore", "pipe", "pipe"],
+              }).trim();
+            } catch (err) {
+              const stderr = String(err.stderr || "");
+              const stdout = String(err.stdout || "");
+              if (/E404|404 Not Found/i.test(stderr) || /E404|404 Not Found/i.test(stdout)) {
+                return "";
+              }
+              throw err;
+            }
+          }
+
+          function gitOk(args) {
+            try {
+              execFileSync("git", args, { stdio: "ignore" });
+              return true;
+            } catch {
+              return false;
+            }
+          }
+
+          const pkgDirs = fs.readdirSync("packages").sort();
+          const outOfSync = [];
+          const packages = [];
+
+          for (const dir of pkgDirs) {
+            const pkgJson = path.posix.join("packages", dir, "package.json");
+            if (!fs.existsSync(pkgJson)) continue;
+            const pkg = JSON.parse(fs.readFileSync(pkgJson, "utf8"));
+            if (pkg.private || !pkg.name || !pkg.version) continue;
+
+            const npmLatest = npmViewVersion(pkg.name);
+            if (npmLatest && semver.gt(npmLatest, pkg.version)) {
+              outOfSync.push(`  - ${pkg.name}: package.json has ${pkg.version}, npm latest is ${npmLatest}`);
+            }
+            packages.push({ name: pkg.name, version: pkg.version, pkgJson });
+          }
+
+          if (outOfSync.length > 0) {
+            console.error("::error::package.json versions are behind npm latest. Merge the previous release-* sync PR into main (and rebase/recreate this release branch) before running Publish Packages:\n" + outOfSync.join("\n"));
+            process.exit(1);
+          }
+
+          for (const { name, version, pkgJson } of packages) {
+            const tag = `${name}@${version}`;
+            if (gitOk(["merge-base", "--is-ancestor", tag, "HEAD"])) {
+              console.log(`Tag ${tag} is already an ancestor of HEAD.`);
+              continue;
+            }
+
+            const tagExists = gitOk(["rev-parse", "-q", "--verify", `refs/tags/${tag}`]);
+            const versionOnNpm = !tagExists && Boolean(npmViewVersion(tag));
+            const escapedVersion = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const sha = execFileSync(
+              "git",
+              ["log", "-n", "1", "--format=%H", "-G", `"version"[[:space:]]*:[[:space:]]*"${escapedVersion}"`, "--", pkgJson],
+              { encoding: "utf8" }
+            ).trim();
+
+            if (!sha) {
+              console.log(`No commit found setting ${tag} in ${pkgJson}; skipping tag re-anchor.`);
+              continue;
+            }
+
+            if (!tagExists && versionOnNpm) {
+              const subject = execFileSync("git", ["log", "-n", "1", "--format=%s", sha], { encoding: "utf8" }).trim();
+              if (!/^chore\(release\):/i.test(subject)) {
+                console.log(`Skipping tag creation for ${tag} on non-release commit (${sha.slice(0, 7)}: ${subject}).`);
+                continue;
+              }
+            }
+
+            if (tagExists || versionOnNpm) {
+              console.log(`Re-anchoring ${tag} -> ${sha}`);
+              execFileSync("git", ["tag", "-f", "-a", tag, "-m", tag, sha], { stdio: "inherit" });
+            } else {
+              console.log(`Package ${tag} has not been released yet; leaving untagged so Lerna includes it.`);
+            }
+          }
+          EOF
+
       - name: Version Packages (Official Release)
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != 'none'
+        id: version
+        if: github.event_name == 'workflow_dispatch' && inputs.release_type != 'retry'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          PREID: ${{ inputs.preid }}
         run: |
-          SCOPE_FLAG=""
-          if [ "${{ github.event.inputs.package }}" != "all" ]; then
-            SCOPE_FLAG="--scope ${{ github.event.inputs.package }}"
-          fi
+          BEFORE_SHA=$(git rev-parse HEAD)
 
-          if [[ "${{ github.event.inputs.version }}" == "graduate" ]]; then
-            yarn lerna version --conventional-graduate --yes --no-private $SCOPE_FLAG
-          elif [[ "${{ github.event.inputs.version }}" == pre* ]]; then
-            yarn lerna version ${{ github.event.inputs.version }} --preid ${{ github.event.inputs.preid }} --yes --no-private $SCOPE_FLAG
+          case "$RELEASE_TYPE" in
+            auto)
+              yarn lerna version --yes --no-private
+              ;;
+            prerelease)
+              yarn lerna version --conventional-prerelease --preid "$PREID" --yes --no-private
+              ;;
+            graduate)
+              yarn lerna version --conventional-graduate --yes --no-private
+              ;;
+            *)
+              echo "::error::Unsupported release_type: $RELEASE_TYPE"
+              exit 1
+              ;;
+          esac
+
+          AFTER_SHA=$(git rev-parse HEAD)
+          if [ "$BEFORE_SHA" = "$AFTER_SHA" ]; then
+            echo "No changed packages detected; skipping npm publish and sync PR."
+            echo "did_version=false" >> "$GITHUB_OUTPUT"
           else
-            yarn lerna version ${{ github.event.inputs.version }} --yes --no-private $SCOPE_FLAG
+            echo "did_version=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish to NPM (Official Release)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && (inputs.release_type == 'retry' || steps.version.outputs.did_version == 'true')
         env:
           npm_config_provenance: true
           npm_config_access: public
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          PREID: ${{ inputs.preid }}
         run: |
           DIST_FLAG=""
-          if [[ "${{ github.event.inputs.version }}" == pre* ]] && [[ "${{ github.event.inputs.preid }}" != "none" ]]; then
-            DIST_FLAG="--dist-tag ${{ github.event.inputs.preid }}"
+          if [ "$RELEASE_TYPE" = "prerelease" ]; then
+            DIST_FLAG="--dist-tag $PREID"
+          elif [ "$RELEASE_TYPE" = "retry" ]; then
+            RETRY_PREID=$(node -e '
+              const fs = require("fs");
+              const { execFileSync } = require("child_process");
+              const semver = require("semver");
+              let files = [];
+              try {
+                files = execFileSync("git", ["diff", "--name-only", "origin/main...HEAD", "--", "packages/*/package.json"], { encoding: "utf8" })
+                  .trim().split("\n").filter(Boolean);
+              } catch {}
+              const preids = new Set();
+              let hasStable = false;
+              for (const f of files) {
+                if (!fs.existsSync(f)) continue;
+                const pkg = JSON.parse(fs.readFileSync(f, "utf8"));
+                if (pkg.private) continue;
+                const pre = semver.prerelease(pkg.version);
+                if (pre && typeof pre[0] === "string") preids.add(pre[0]);
+                else hasStable = true;
+              }
+              if (!hasStable && preids.size === 1) {
+                process.stdout.write([...preids][0]);
+              }
+            ')
+            if [ -n "$RETRY_PREID" ]; then
+              echo "Detected pre-release retry; publishing with --dist-tag $RETRY_PREID"
+              DIST_FLAG="--dist-tag $RETRY_PREID"
+            fi
           fi
 
           yarn lerna publish from-package $DIST_FLAG --no-verify-access --concurrency 1 --yes
+
+      - name: Open Sync Pull Request to main
+        if: github.event_name == 'workflow_dispatch' && inputs.release_type != 'retry' && steps.version.outputs.did_version == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then
+            echo "Workflow ran directly on main; no sync PR needed."
+            exit 0
+          fi
+
+          AHEAD_COUNT=$(git rev-list --count origin/main..HEAD)
+          if [ "$AHEAD_COUNT" -eq 0 ]; then
+            echo "No commits ahead of origin/main; skipping sync PR."
+            exit 0
+          fi
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --base main --state open --json url --jq '.[0].url // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Sync PR is already open: $EXISTING_PR"
+            exit 0
+          fi
+
+          PUBLISHED_LIST=$(node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const files = execFileSync("git", ["diff", "--name-only", "origin/main...HEAD", "--", "packages/*/package.json"], { encoding: "utf8" })
+              .trim().split("\n").filter(Boolean);
+            const lines = files
+              .filter((f) => fs.existsSync(f))
+              .map((f) => JSON.parse(fs.readFileSync(f, "utf8")))
+              .filter((p) => !p.private)
+              .map((p) => `  - \`${p.name}@${p.version}\``);
+            process.stdout.write(lines.join("\n"));
+          ')
+
+          BODY_FILE=$(mktemp)
+          cat > "$BODY_FILE" << EOF
+          ## Info / Context
+
+          - Sync published package version bumps and \`CHANGELOG.md\` updates from \`$BRANCH\` back into \`main\`:
+          ${PUBLISHED_LIST}
+
+          ## Screenshots
+
+          N/A
+
+          ## Testing
+
+          - Automated unit tests, package builds, versioning, and npm publishing succeeded in [workflow run](${RUN_URL}).
+          - [x] Tested :white_check_mark: ?
+
+          ## How do you feel about this PR? (GIF)
+
+          N/A
+          EOF
+
+          PR_TITLE="chore(release): sync published packages from $BRANCH"
+          if ! gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$BODY_FILE"; then
+            COMPARE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+            echo "::error::Packages were published to npm successfully, but automatic sync PR creation failed (ensure 'Allow GitHub Actions to create and approve pull requests' is enabled in Settings -> Actions -> General). Open the sync PR manually so main stays in sync: ${COMPARE_URL}"
+            rm -f "$BODY_FILE"
+            exit 1
+          fi
+          rm -f "$BODY_FILE"

@@ -43,6 +43,7 @@ type ThemeProp = "light" | "dark";
 interface ChallengeFlowPropsBase {
   /** "signin" shows Sign in branding. "connect" shows Connect branding. */
   variant?: "signin" | "connect";
+  /** Base used to build the app link for a challenge, including newly created challenges. */
   challengeBaseUrl?: string;
   /** Runs instead of the built-in extension or mobile open. */
   onPress?: () => void;
@@ -411,6 +412,12 @@ function readCreatedChallenge(
   return { did, url: record.challengeUrl };
 }
 
+function buildChallengeAppUrl(baseUrl: string, did: string): string {
+  const challengeUrl = new URL(`${baseUrl.replace(/\/+$/, "")}/challenge`);
+  challengeUrl.searchParams.set("challenge", did);
+  return challengeUrl.toString();
+}
+
 function asksForMolecules(
   requested: readonly RequestedCredential[] | undefined
 ): boolean {
@@ -484,7 +491,7 @@ const ChallengeFlowBase: React.FC<ChallengeFlowProps> = ({
 }) => {
   const [challengeUrl, setChallengeUrl] = useState<string>(
     challengeBaseUrl
-      ? `${challengeBaseUrl}/challenge?challenge=${challengeDID || ""}`
+      ? buildChallengeAppUrl(challengeBaseUrl, challengeDID || "")
       : `https://www.selfid.link/challenge?challenge=${challengeDID || ""}`
   );
   const [challengeDid, setChallengeDid] = useState<string>(challengeDID || "");
@@ -554,7 +561,11 @@ const ChallengeFlowBase: React.FC<ChallengeFlowProps> = ({
           throw new Error("Invalid challenge response");
         }
         setChallengeDid(created.did);
-        setChallengeUrl(created.url);
+        setChallengeUrl(
+          challengeBaseUrl
+            ? buildChallengeAppUrl(challengeBaseUrl, created.did)
+            : created.url
+        );
       })
       .catch(() => {
         if (requestId !== challengeRequestRef.current || !isMounted.current) {
@@ -573,7 +584,7 @@ const ChallengeFlowBase: React.FC<ChallengeFlowProps> = ({
         }
         setIsReplacingChallenge(false);
       });
-  }, []);
+  }, [challengeBaseUrl]);
 
   useEffect(() => {
     if (!createChallengeUrl) return;
@@ -607,7 +618,11 @@ const ChallengeFlowBase: React.FC<ChallengeFlowProps> = ({
           throw new Error("Invalid challenge response");
         }
         setChallengeDid(created.did);
-        setChallengeUrl(created.url);
+        setChallengeUrl(
+          challengeBaseUrl
+            ? buildChallengeAppUrl(challengeBaseUrl, created.did)
+            : created.url
+        );
       })
       .catch(() => {
         if (
@@ -622,7 +637,7 @@ const ChallengeFlowBase: React.FC<ChallengeFlowProps> = ({
     return () => {
       isActive = false;
     };
-  }, [createChallengeUrl, credentialsKey]);
+  }, [challengeBaseUrl, createChallengeUrl, credentialsKey]);
 
   useEffect(() => {
     if (!pollForAuthUrl || !challengeDid || isAuthenticated) return;

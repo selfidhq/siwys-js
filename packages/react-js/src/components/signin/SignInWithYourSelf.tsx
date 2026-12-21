@@ -27,12 +27,12 @@ export type { RequestedCredential, SignInSession } from "../common/ChallengeFlow
 type ThemeProp = "light" | "dark";
 
 interface SignInPropsBase {
-  /** Base used to build the challenge link when the app already has a challenge DID. */
+  /** Base used to build the app link for a challenge, including newly created challenges. */
   challengeBaseUrl?: string;
   /**
    * @deprecated Use `<ConnectYourSelf />` for Connect your SELF.
    * `true` still shows Connect branding so existing screens keep working,
-   * and the component logs a migration warning.
+   * and the component logs a migration warning that points at `ConnectYourSelf`.
    */
   isCYS?: boolean;
   /**

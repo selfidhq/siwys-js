@@ -3,6 +3,38 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.38.0](https://github.com/selfidhq/siwys-js/compare/@selfidhq/siwys-react-js@0.0.17...@selfidhq/siwys-react-js@0.38.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **challenge:** fix QR code logo URL initialization ([#15](https://github.com/selfidhq/siwys-js/issues/15)) ([14f6509](https://github.com/selfidhq/siwys-js/commit/14f6509480ff09c12b0ebd0502cb3a9289fb4bdf))
+* updating download links ([#27](https://github.com/selfidhq/siwys-js/issues/27)) ([af7ae64](https://github.com/selfidhq/siwys-js/commit/af7ae646f2dd2c7e2082ea118a57f9363da16974))
+
+
+### Features
+
+* add showLogo and showInstructions props to SignInWithYourSelf ([#54](https://github.com/selfidhq/siwys-js/issues/54)) ([de5251f](https://github.com/selfidhq/siwys-js/commit/de5251f4c05a1c1cb4ad7039fd78a8f49830a831))
+* **react-js:** add a Receive Molecule component for the extension and the phone app ([#119](https://github.com/selfidhq/siwys-js/issues/119)) ([60ae5fa](https://github.com/selfidhq/siwys-js/commit/60ae5fab36c474222c13ef771edc3d612736e013))
+* **react-js:** add Scan-to-Attest QR code and URL helper ([#113](https://github.com/selfidhq/siwys-js/issues/113)) ([1834ee5](https://github.com/selfidhq/siwys-js/commit/1834ee5eccf8df6728f9d94a7b8362d41b6bad4a))
+* **react-js:** give Connect its own screen and share the challenge flow with Sign in ([#116](https://github.com/selfidhq/siwys-js/issues/116)) ([e43a39c](https://github.com/selfidhq/siwys-js/commit/e43a39c541e5759b1f20764e966a2bebc4eb3d58))
+* **react-js:** map attesters to issuers ([#120](https://github.com/selfidhq/siwys-js/issues/120)) ([dee7b95](https://github.com/selfidhq/siwys-js/commit/dee7b95d9e1e983a1a5b8a8291f8283123c9bd79))
+* **react-js:** open challenge when the QR code is clicked ([#110](https://github.com/selfidhq/siwys-js/issues/110)) ([b417496](https://github.com/selfidhq/siwys-js/commit/b417496d1312a8ecbae9388fe7a0cb0ab77288b6))
+* **sapp-1291:** open browser extension from sdk ([#96](https://github.com/selfidhq/siwys-js/issues/96)) ([7a72f04](https://github.com/selfidhq/siwys-js/commit/7a72f049fb09b5e19474e4e12bf00c5a1ef65586)), closes [#98](https://github.com/selfidhq/siwys-js/issues/98) [#100](https://github.com/selfidhq/siwys-js/issues/100)
+* **sapp-1337:** conditionally open extension or mobile app ([#104](https://github.com/selfidhq/siwys-js/issues/104)) ([00e5a72](https://github.com/selfidhq/siwys-js/commit/00e5a72485b46e3b55a09c6d18b31e8027a0f4fb))
+* **sapp-159:** update siwys markup to match designs ([#33](https://github.com/selfidhq/siwys-js/issues/33)) ([84a017c](https://github.com/selfidhq/siwys-js/commit/84a017c5b969de596d6873fc8f587a0f980e6cb2))
+* **sapp-189:** update styles for black theme ([#34](https://github.com/selfidhq/siwys-js/issues/34)) ([8b3c70b](https://github.com/selfidhq/siwys-js/commit/8b3c70b17ac053333f97d4c7b86fafc6d07e323e))
+* **sapp-189:** update styles for black theme ([#35](https://github.com/selfidhq/siwys-js/issues/35)) ([b629990](https://github.com/selfidhq/siwys-js/commit/b6299907c98d4ce90b4b21d651a49987701ff3a1))
+* **sapp-189:** update styles for black theme ([#36](https://github.com/selfidhq/siwys-js/issues/36)) ([b9b94ea](https://github.com/selfidhq/siwys-js/commit/b9b94eab4c774171ed4a1633cc244e14f903d637))
+* **sapp-339:** making challenge base url configurable ([#43](https://github.com/selfidhq/siwys-js/issues/43)) ([3892cb8](https://github.com/selfidhq/siwys-js/commit/3892cb8b2fa1c29d283f4fe3f725070a66d6e39a))
+* **sapp-761:** missing extension detection handler ([#101](https://github.com/selfidhq/siwys-js/issues/101)) ([87feb60](https://github.com/selfidhq/siwys-js/commit/87feb608bd821f1a8e27317ea409bf15bbbf0f43))
+* send requested schemas when the button creates a challenge ([#103](https://github.com/selfidhq/siwys-js/issues/103)) ([ce99862](https://github.com/selfidhq/siwys-js/commit/ce9986224f320c7fb1792edcf618a711e32e86dd)), closes [#98](https://github.com/selfidhq/siwys-js/issues/98) [#100](https://github.com/selfidhq/siwys-js/issues/100)
+* unit test for pkgs ([#79](https://github.com/selfidhq/siwys-js/issues/79)) ([80a1b47](https://github.com/selfidhq/siwys-js/commit/80a1b4780e549431c72dc0d536a48c6a536a508a))
+
+
+
+
+
 # [0.37.0](https://github.com/selfidhq/siwys-js/compare/@yourself_id/siwys-react-js@0.33.1...@yourself_id/siwys-react-js@0.37.0) (2026-12-03)
 
 

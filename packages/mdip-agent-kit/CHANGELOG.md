@@ -1,3 +1,19 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# 0.2.0 (2026-12-21)
+
+
+### Features
+
+* **mdip-agent-kit:** add @selfidhq/mdip-agent-kit package ([#118](https://github.com/selfidhq/siwys-js/issues/118)) ([5a5e4d2](https://github.com/selfidhq/siwys-js/commit/5a5e4d2e13ca1e23d701fd5441fa0e76d9fea225))
+
+
+
+
+
 # Changelog
 
 All dates 2026. Thanks to @homies for most of the 0.1.3–0.1.5 findings.

@@ -1,6 +1,6 @@
 {
   "name": "@selfidhq/mdip-agent-kit",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "description": "Give any AI agent its own decentralized identity (did:mdip DID) on the SELF (https://selfid.com) / Keychain MDIP network: keymaster wallet, signed claims anyone can verify, challenge/response agent authentication, delegated-authority verifiable credentials, backups.",
   "keywords": [
     "mdip",

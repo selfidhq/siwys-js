@@ -3,6 +3,42 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# 0.43.0 (2026-12-21)
+
+
+### Features
+
+* add unpublishCredential to keymaster SDK packages ([#95](https://github.com/selfidhq/siwys-js/issues/95)) ([9bff448](https://github.com/selfidhq/siwys-js/commit/9bff4480c69f1c29166dd20813bf6d3527b8f0cb))
+* added add and remove custom header ([#55](https://github.com/selfidhq/siwys-js/issues/55)) ([9201d1c](https://github.com/selfidhq/siwys-js/commit/9201d1cda426b5afefe53381e4d554f98fa9ac92))
+* added optional wallet parameter to backup wallet method ([#77](https://github.com/selfidhq/siwys-js/issues/77)) ([60faff6](https://github.com/selfidhq/siwys-js/commit/60faff61883ea7c366b00fbe5dcf7d93798f6433))
+* **api-js,react-native:** support accepted attesters in createChallenge ([#107](https://github.com/selfidhq/siwys-js/issues/107)) ([faa6557](https://github.com/selfidhq/siwys-js/commit/faa65574a44b4fe1a29d4a2d4cc2a37f547a0a4d))
+* export chiper web ([#81](https://github.com/selfidhq/siwys-js/issues/81)) ([e9684ec](https://github.com/selfidhq/siwys-js/commit/e9684ec98f84a27445dfe938be69d79e559ce4c1))
+* make addCustomHeader and removeCustomHeader static methods ([#57](https://github.com/selfidhq/siwys-js/issues/57)) ([4654995](https://github.com/selfidhq/siwys-js/commit/4654995e735f3353866d94e3cd353fcaee20f1e4))
+* reset mnemonic encryption ([#88](https://github.com/selfidhq/siwys-js/issues/88)) ([1c8638b](https://github.com/selfidhq/siwys-js/commit/1c8638be51e8347199bbaf9f9ba7f34d6612cb1e))
+* **sapp-1241:** update Keymaster 2.2.0 ([#94](https://github.com/selfidhq/siwys-js/issues/94)) ([bbd7686](https://github.com/selfidhq/siwys-js/commit/bbd76868b356c3d3fcd72331bcf35c091e8e4114))
+* **SAPP-221:** updating Keymaster class to support mobile integration ([#38](https://github.com/selfidhq/siwys-js/issues/38)) ([dc565c1](https://github.com/selfidhq/siwys-js/commit/dc565c12ac8fd0754c9168406a4e59a2dad35993))
+* **SAPP-281:** update to node 22 ([#41](https://github.com/selfidhq/siwys-js/issues/41)) ([669afc0](https://github.com/selfidhq/siwys-js/commit/669afc080728ca12a7f0cbe7124a817d971625db))
+* **SAPP-281:** update to node 22 ([#42](https://github.com/selfidhq/siwys-js/issues/42)) ([c2e7e80](https://github.com/selfidhq/siwys-js/commit/c2e7e80101083ab41e6e25c202b27760760d7e01))
+* **SAPP-310:** updated mdip v1.1.3 ([#39](https://github.com/selfidhq/siwys-js/issues/39)) ([970ef8d](https://github.com/selfidhq/siwys-js/commit/970ef8d79ed435310de62e39b49db8f644865304))
+* **sapp1127:** publish challenge receipt ([#90](https://github.com/selfidhq/siwys-js/issues/90)) ([3660409](https://github.com/selfidhq/siwys-js/commit/36604094d83b5e075ca268a66c4db1cf52fad69a))
+* **sapp858:** add the loadWallet and saveWallet functions from Keymaster ([#69](https://github.com/selfidhq/siwys-js/issues/69)) ([737c4ec](https://github.com/selfidhq/siwys-js/commit/737c4ecc7030560d56e87374f47a8e5576a0a52c))
+* save gatekeeper instance for future use cases ([#56](https://github.com/selfidhq/siwys-js/issues/56)) ([fc26092](https://github.com/selfidhq/siwys-js/commit/fc260928f76493d8d7efa996e1b35488ca5d8385))
+* unit test for pkgs ([#79](https://github.com/selfidhq/siwys-js/issues/79)) ([80a1b47](https://github.com/selfidhq/siwys-js/commit/80a1b4780e549431c72dc0d536a48c6a536a508a))
+* update gatekeeper rn client ([#52](https://github.com/selfidhq/siwys-js/issues/52)) ([c709f07](https://github.com/selfidhq/siwys-js/commit/c709f07d0cab8b4f112bbaa916620ea7e2991088))
+* update mdip keymaster 1.3.2 ([#51](https://github.com/selfidhq/siwys-js/issues/51)) ([3837503](https://github.com/selfidhq/siwys-js/commit/3837503ce8f7e3b39a90d0cd3f6b8c5734c2ea55))
+* update to latest mdip ([#47](https://github.com/selfidhq/siwys-js/issues/47)) ([e71dc05](https://github.com/selfidhq/siwys-js/commit/e71dc05f1b055a2a53831aa0efc40f16c6124253))
+* update to latest mdip 1.3.1 ([#48](https://github.com/selfidhq/siwys-js/issues/48)) ([be205df](https://github.com/selfidhq/siwys-js/commit/be205df7fe18810025bfb62743b52db01e41b3dc))
+* updating mdip packages to 1.2.1 ([#45](https://github.com/selfidhq/siwys-js/issues/45)) ([c1d9305](https://github.com/selfidhq/siwys-js/commit/c1d93056d54c11fda5b56ba1d220a7df6b54c123))
+
+
+### BREAKING CHANGES
+
+* **sapp-1241:** property is required by SDK, will throw error if not provided
+
+
+
+
+
 # [0.42.0](https://github.com/selfidhq/siwys-js/compare/@yourself_id/siwys-react-native@0.38.0...@yourself_id/siwys-react-native@0.42.0) (2026-12-03)
 
 

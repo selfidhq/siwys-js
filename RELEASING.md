@@ -7,27 +7,27 @@ This repository uses a manual, on-demand release workflow modeled after [Keychai
 ## Overview of the Release Flow
 
 1. **Feature PRs merge to `main` without publishing:**  
-   Merging code into `main` does **not** trigger an npm publish. This allows developers to merge multiple features, fixes, and docs into `main` without worrying about branch protection conflicts or accidental production releases.
+   Merging code into `main` does **not** trigger an npm publish. Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) (enforced by `commitlint` and `pr-name-linter`), which Lerna later uses to detect changed packages and compute semantic version bumps automatically.
 2. **Canary releases run on Pull Requests:**  
    Every feature pull request automatically builds and publishes a canary version tagged with the PR branch name so partners and developers can test changes immediately.
 3. **Official releases run on-demand from a release branch:**  
-   When ready to publish to npm, an authorized team member runs the GitHub Actions workflow from a dedicated `release-*` branch. Once published, a PR is opened to merge the updated versions and changelogs back into `main`.
+   When ready to publish to npm, an authorized team member runs the GitHub Actions workflow from a dedicated `release-*` branch. Changed packages and version bumps are detected automatically, published to npm, and synced back to `main` via an automatically opened pull request.
 
 ---
 
 ## How to Cut an Official Release
 
 ### Step 1: Create a Release Branch
-Ensure your local `main` branch is up to date, then branch off and push:
+Ensure any previous `release-*` sync pull request has already been merged into `main`, update your local `main` branch, then branch off and push:
 
 ```bash
 git checkout main
 git pull origin main
-git checkout -b release-0.37.0
-git push -u origin release-0.37.0
+git checkout -b release-$(date +%Y-%m-%d)
+git push -u origin HEAD
 ```
 
-> **Note:** Branch names starting with `release-`, `release/*`, `beta-*`, `*-release`, or `hotfix/*` are permitted by `lerna.json` for versioning.
+> **Note:** Branch names matching `release-*`, `release/*`, `beta-*`, `*-beta`, `*-release`, or `hotfix/*` are permitted by `lerna.json` for versioning.
 
 ---
 
@@ -35,14 +35,13 @@ git push -u origin release-0.37.0
 
 1. Navigate to **Actions** → [**Publish Packages**](https://github.com/selfidhq/siwys-js/actions/workflows/publish.yml).
 2. Click **Run workflow**.
-3. Select **Use workflow from**: Choose your release branch (e.g., `release-0.37.0`).
-4. Configure the release options:
+3. Select **Use workflow from**: Choose your release branch (e.g., `release-2026-12-21`).
+4. Configure the release options (for standard releases, keep the defaults):
 
 | Input | Options | Description |
 |---|---|---|
-| **Package to publish** | `all`, `@selfidhq/mdip-agent-kit`, `@selfidhq/siwys-api-js`, `@selfidhq/siwys-react-js`, `@selfidhq/siwys-react-native` | Select `all` or target an individual package. |
-| **Version bump type** | `patch`, `minor`, `major`, `graduate`, `prerelease`, `prepatch`, `preminor`, `premajor`, `none` | See [Version Bump Breakdown](#version-bump-breakdown) below. |
-| **Pre-release identifier** | `beta` (default), `alpha`, `rc`, `none` | Identifier used for pre-releases and npm dist-tags. |
+| **Release mode (`release_type`)** | `auto` (default), `prerelease`, `graduate`, `retry` | Controls how Lerna versions and publishes changed packages. See [Release Mode Breakdown](#release-mode-breakdown) below. |
+| **Pre-release identifier (`preid`)** | `beta` (default), `alpha`, `rc` | Pre-release tag and npm `dist-tag` used **only** when `release_type` is `prerelease`. |
 
 5. Click **Run workflow**.
 
@@ -50,35 +49,38 @@ git push -u origin release-0.37.0
 
 ### Step 3: What the Workflow Does
 
-1. **Build & Test:** Runs unit tests and builds the packages.
-2. **Version:** Runs `lerna version` to bump package versions, generate `CHANGELOG.md` updates from conventional commits, and commit & tag the release on your `release-*` branch.
-3. **Publish:** Publishes the packages to the npm registry using **npm OIDC Trusted Publishing** (provenance enabled).
+1. **Build & Test:** Installs dependencies, builds all packages, and runs unit tests (`yarn lerna run test --sort --concurrency=1`).
+2. **Verify NPM Sync & Re-anchor Tags:** Verifies that no `packages/*/package.json` version is behind npm's `latest` version (failing early if a previous `release-*` branch was not merged back into `main`), and re-anchors release tags onto `main`'s squash-merged history so Lerna accurately detects only packages changed since their last synced release.
+3. **Version:** Runs `lerna version` (skipped when `release_type` is `retry`) in independent mode with Conventional Commits to bump only changed packages, update `CHANGELOG.md` files, push git tags, and create GitHub Releases.
+4. **Publish:** Publishes updated packages to the npm registry using **npm OIDC Trusted Publishing** (provenance enabled).
+5. **Open Sync PR:** Automatically opens a pull request (`chore(release): sync published packages from <branch>`) from the `release-*` branch back into `main` if one isn't already open.
+   > **Repository Setting:** Ensure **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** is enabled so `GITHUB_TOKEN` can open the sync PR automatically.
 
 ---
 
-### Step 4: Merge the Release Branch into `main`
+### Step 4: Merge the Sync Pull Request into `main`
 
-Once the workflow finishes successfully:
-1. Open a pull request from `release-0.37.0` into `main`.
-2. Title it `chore(release): publish packages` (or similar conventional commit title).
-3. Merge the PR. This syncs the bumped `package.json` files and updated `CHANGELOG.md` notes back into `main`.
+Once the workflow finishes:
+1. Review the automatically opened `chore(release): sync published packages from <branch>` pull request against `main`.
+2. Merge (squash-merge) the PR into `main` so the bumped `package.json` versions and `CHANGELOG.md` updates are recorded on `main` before the next release branch is cut.
 
 ---
 
-## Version Bump Breakdown
+## Release Mode Breakdown
 
-### Stable Releases
-* **`patch`:** Bug fixes (e.g. `0.36.0` → `0.36.1`)
-* **`minor`:** New features, backwards-compatible (e.g. `0.36.0` → `0.37.0`)
-* **`major`:** Breaking changes or graduating past 0.x (e.g. `0.36.0` → `1.0.0`)
+### Standard Releases (`auto` — Default)
+* Automatically detects which packages under `packages/*` changed since their last release and calculates each package's independent semver bump from Conventional Commits:
+  * `fix(...)`: `patch` bump (e.g. `0.37.0` → `0.37.1`, `1.2.0` → `1.2.1`)
+  * `feat(...)`: `minor` bump (e.g. `0.37.0` → `0.38.0`, `1.2.0` → `1.3.0`)
+  * `BREAKING CHANGE:` or `<type>!:` : `major` bump for `>=1.0.0` packages (`1.2.0` → `2.0.0`), or `minor` bump while pre-`1.0` (`0.x` per Lerna semver rules)
+* Unchanged packages are skipped automatically.
 
 ### Pre-Releases & Graduation
-* **`prepatch` / `preminor` / `premajor`:** Starts a pre-release cycle (e.g. `0.37.0-beta.0`).
-* **`prerelease`:** Increments existing pre-release (e.g. `0.37.0-beta.0` → `0.37.0-beta.1`).
-* **`graduate`:** Promotes a pre-release to stable by stripping the pre-release tag (e.g. `0.37.0-beta.1` → `0.37.0`).
+* **`prerelease`:** Versions changed packages as pre-releases using `preid` (`beta`, `alpha`, or `rc`, e.g. `0.37.0` → `0.38.0-beta.0` or `0.38.0-beta.0` → `0.38.0-beta.1`) and publishes to npm under `--dist-tag <preid>` without changing `latest`.
+* **`graduate`:** Promotes pre-released packages to stable releases by stripping the pre-release tag (e.g. `0.38.0-beta.1` → `0.38.0`) and publishing to `latest`.
 
 ### Retrying Failed Publishes
-* **`none`:** Skips versioning and tags; publishes already-tagged versions directly to npm. Use this if a previous publish job failed after the versioning step.
+* **`retry`:** Skips tag re-anchoring and `lerna version`, publishing already-versioned packages on the release branch directly to npm (`lerna publish from-package`). Use this if a previous run succeeded at versioning/tagging on `release-*` but failed during the npm publish step.
 
 ---
 

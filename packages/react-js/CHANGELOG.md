@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.38.1](https://github.com/selfidhq/siwys-js/compare/@selfidhq/siwys-react-js@0.38.0...@selfidhq/siwys-react-js@0.38.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **react-js:** include challenge url link generation fix ([#123](https://github.com/selfidhq/siwys-js/issues/123)) ([f05b9ea](https://github.com/selfidhq/siwys-js/commit/f05b9ea0d182c1ea9cb46c65f1a086aee0e9ee90))
+
+
+
+
+
 # [0.38.0](https://github.com/selfidhq/siwys-js/compare/@selfidhq/siwys-react-js@0.0.17...@selfidhq/siwys-react-js@0.38.0) (2026-12-21)
 
 

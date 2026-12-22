@@ -1,6 +1,6 @@
 {
   "name": "@selfidhq/siwys-react-js",
-  "version": "0.38.0",
+  "version": "0.38.1",
   "description": "A React component library",
   "repository": {
     "type": "git",
@@ -53,6 +53,5 @@
   },
   "resolutions": {
     "styled-components": "^6"
-  },
-  "gitHead": "0fe937537e6c3fed176721d3b47374269116c9d7"
+  }
 }

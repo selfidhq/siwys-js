@@ -9,9 +9,9 @@ This repository uses a manual, on-demand release workflow modeled after [Keychai
 1. **Feature PRs merge to `main` without publishing:**  
    Merging code into `main` does **not** trigger an npm publish. Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) (enforced by `commitlint` and `pr-name-linter`), which Lerna later uses to detect changed packages and compute semantic version bumps automatically.
 2. **Canary releases run on Pull Requests:**  
-   Every feature pull request automatically builds and publishes a canary version tagged with the PR branch name so partners and developers can test changes immediately.
+   Every feature pull request automatically builds and dual-publishes a canary version tagged with the PR branch name to both `registry.npmjs.org` and GitHub Packages (`https://npm.pkg.github.com`) so partners and internal developers can test changes immediately.
 3. **Official releases run on-demand from a release branch:**  
-   When ready to publish to npm, an authorized team member runs the GitHub Actions workflow from a dedicated `release-*` branch. Changed packages and version bumps are detected automatically, published to npm, and synced back to `main` via an automatically opened pull request.
+   When ready to publish, an authorized team member runs the GitHub Actions workflow from a dedicated `release-*` branch. Changed packages and version bumps are detected automatically, dual-published to `registry.npmjs.org` and GitHub Packages (`https://npm.pkg.github.com`), and synced back to `main` via an automatically opened pull request.
 
 ---
 
@@ -52,7 +52,7 @@ git push -u origin HEAD
 1. **Build & Test:** Installs dependencies, builds all packages, and runs unit tests (`yarn lerna run test --sort --concurrency=1`).
 2. **Verify NPM Sync & Re-anchor Tags:** Verifies that no `packages/*/package.json` version is behind npm's `latest` version (failing early if a previous `release-*` branch was not merged back into `main`), and re-anchors release tags onto `main`'s squash-merged history so Lerna accurately detects only packages changed since their last synced release.
 3. **Version:** Runs `lerna version` (skipped when `release_type` is `retry`) in independent mode with Conventional Commits to bump only changed packages, update `CHANGELOG.md` files, push git tags, and create GitHub Releases.
-4. **Publish:** Publishes updated packages to the npm registry using **npm OIDC Trusted Publishing** (provenance enabled).
+4. **Publish:** Dual-publishes updated `@selfidhq/*` packages to the public npm registry (`registry.npmjs.org`) using **npm OIDC Trusted Publishing** (provenance enabled) and mirrors them to **GitHub Packages** (`https://npm.pkg.github.com`) so internal `@selfidhq:registry=https://npm.pkg.github.com` consumers stay in sync automatically.
 5. **Open Sync PR:** Automatically opens a pull request (`chore(release): sync published packages from <branch>`) from the `release-*` branch back into `main` if one isn't already open.
    > **Repository Setting:** Ensure **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** is enabled so `GITHUB_TOKEN` can open the sync PR automatically.
 
@@ -80,7 +80,7 @@ Once the workflow finishes:
 * **`graduate`:** Promotes pre-released packages to stable releases by stripping the pre-release tag (e.g. `0.38.0-beta.1` → `0.38.0`) and publishing to `latest`.
 
 ### Retrying Failed Publishes
-* **`retry`:** Skips tag re-anchoring and `lerna version`, publishing already-versioned packages on the release branch directly to npm (`lerna publish from-package`). Use this if a previous run succeeded at versioning/tagging on `release-*` but failed during the npm publish step.
+* **`retry`:** Skips tag re-anchoring and `lerna version`, publishing already-versioned packages on the release branch directly to `registry.npmjs.org` (`lerna publish from-package`) and mirroring any missing versions to GitHub Packages (`https://npm.pkg.github.com`). Use this if a previous run succeeded at versioning/tagging on `release-*` but failed during publishing to either registry.
 
 ---
 
@@ -88,11 +88,12 @@ Once the workflow finishes:
 
 Every pull request opened against `main` automatically runs the canary step:
 * Package versions are tagged with `<safe-branch-name>.<run-number>` (e.g., `0.36.1-my-feature.42`).
-* Published to npm with the npm dist-tag set to the branch name (`@selfidhq/siwys-api-js@my-feature`).
+* Dual-published to both `registry.npmjs.org` and GitHub Packages (`https://npm.pkg.github.com`) with the dist-tag set to the branch name (`@selfidhq/siwys-api-js@my-feature`).
 * Canary releases never modify git tags or push commits to the branch.
 
 ---
 
-## NPM Authentication (OIDC)
+## Registry Authentication
 
-Releases authenticate with npm using **OIDC Trusted Publishing**
+* **Public npm (`registry.npmjs.org`):** Authenticates via **OIDC Trusted Publishing** (`id-token: write`, provenance enabled) with no static npm tokens stored in GitHub Secrets. New `@selfidhq/*` packages must be published once manually and configured for OIDC Trusted Publishing (`publish.yml`, allow publish + dist-tag) before PR canary CI runs.
+* **GitHub Packages (`https://npm.pkg.github.com`):** Authenticates via the workflow `GITHUB_TOKEN` (`packages: write`) using `.github/scripts/publish-github-packages.mjs`. During mirroring, the helper temporarily rewrites each package's `publishConfig.registry` to `https://npm.pkg.github.com/` (restoring exact `package.json` bytes afterward) and disables npmjs Sigstore provenance so internal repositories and developer `.npmrc` configurations setting `@selfidhq:registry=https://npm.pkg.github.com` stay in sync automatically. New packages first published from GitHub Actions automatically link to `selfidhq/siwys-js`; any legacy package originally published manually with a PAT must grant `selfidhq/siwys-js` **Write** access under **Package Settings → Manage Actions access**.

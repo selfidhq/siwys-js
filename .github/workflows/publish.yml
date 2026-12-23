@@ -63,6 +63,7 @@ jobs:
         run: yarn lerna run test --sort --concurrency=1
 
       - name: Publish Canary (Pull Request)
+        id: canary
         if: github.event_name == 'pull_request'
         env:
           npm_config_provenance: true
@@ -73,6 +74,7 @@ jobs:
 
           RAW_BRANCH="${{ github.head_ref || github.ref_name }}"
           SAFE_BRANCH=$(echo "$RAW_BRANCH" | sed 's|^refs/heads/||' | sed 's/[^0-9A-Za-z-]/-/g')
+          echo "dist_tag=$SAFE_BRANCH" >> "$GITHUB_OUTPUT"
 
           git checkout -B "canary-$SAFE_BRANCH"
 
@@ -96,6 +98,14 @@ jobs:
             --no-verify-access \
             --concurrency 1 \
             --yes
+
+      - name: Publish Canary to GitHub Packages (Pull Request)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIST_TAG: ${{ steps.canary.outputs.dist_tag }}
+        run: |
+          node .github/scripts/publish-github-packages.mjs --dist-tag "$DIST_TAG"
 
       - name: Verify NPM Sync & Re-anchor Release Tags
         if: github.event_name == 'workflow_dispatch' && inputs.release_type != 'retry'
@@ -226,6 +236,7 @@ jobs:
           fi
 
       - name: Publish to NPM (Official Release)
+        id: npm_publish
         if: github.event_name == 'workflow_dispatch' && (inputs.release_type == 'retry' || steps.version.outputs.did_version == 'true')
         env:
           npm_config_provenance: true
@@ -234,8 +245,10 @@ jobs:
           RELEASE_TYPE: ${{ inputs.release_type }}
           PREID: ${{ inputs.preid }}
         run: |
+          DIST_TAG=""
           DIST_FLAG=""
           if [ "$RELEASE_TYPE" = "prerelease" ]; then
+            DIST_TAG="$PREID"
             DIST_FLAG="--dist-tag $PREID"
           elif [ "$RELEASE_TYPE" = "retry" ]; then
             RETRY_PREID=$(node -e '
@@ -263,11 +276,21 @@ jobs:
             ')
             if [ -n "$RETRY_PREID" ]; then
               echo "Detected pre-release retry; publishing with --dist-tag $RETRY_PREID"
+              DIST_TAG="$RETRY_PREID"
               DIST_FLAG="--dist-tag $RETRY_PREID"
             fi
           fi
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
 
           yarn lerna publish from-package $DIST_FLAG --no-verify-access --concurrency 1 --yes
+
+      - name: Publish to GitHub Packages (Official Release)
+        if: github.event_name == 'workflow_dispatch' && (inputs.release_type == 'retry' || steps.version.outputs.did_version == 'true')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIST_TAG: ${{ steps.npm_publish.outputs.dist_tag }}
+        run: |
+          node .github/scripts/publish-github-packages.mjs --dist-tag "$DIST_TAG"
 
       - name: Open Sync Pull Request to main
         if: github.event_name == 'workflow_dispatch' && inputs.release_type != 'retry' && steps.version.outputs.did_version == 'true'

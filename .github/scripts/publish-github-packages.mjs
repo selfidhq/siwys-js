@@ -64,6 +64,19 @@ export function isConflictOutput(output) {
   );
 }
 
+export function isWritePermissionDenied(output) {
+  return /permission_denied:\s*write_package|\bE403\b.*npm\.pkg\.github\.com/i.test(
+    output
+  );
+}
+
+function formatPackageSettingsHint(pkgName) {
+  const match = /^@([^/]+)\/(.+)$/.exec(pkgName);
+  if (!match) return "";
+  const [, org, unscoped] = match;
+  return `Grant repository Actions Write access in https://github.com/orgs/${org}/packages/npm/${unscoped}/settings (Connect repository + Manage Actions access -> Write).`;
+}
+
 function defaultRunNpm(args, options) {
   const res = spawnSync("npm", args, {
     ...options,
@@ -139,6 +152,8 @@ export function publishGitHubPackages({
       .map((entry) => entry.name)
       .sort();
 
+    const failures = [];
+
     for (const dir of entries) {
       const pkgDir = path.join(packagesDir, dir);
       const pkgJsonPath = path.join(pkgDir, "package.json");
@@ -199,9 +214,11 @@ export function publishGitHubPackages({
           }
           if (res.stdout) process.stdout.write(res.stdout);
           if (res.stderr) process.stderr.write(res.stderr);
-          throw new Error(
-            `Failed publishing ${spec} to GitHub Packages (exit code ${res.status})`
-          );
+          const hint = isWritePermissionDenied(combined)
+            ? ` ${formatPackageSettingsHint(pkg.name)}`
+            : "";
+          failures.push(`${spec} (exit code ${res.status}).${hint}`);
+          continue;
         }
 
         if (res.stderr) process.stderr.write(res.stderr);
@@ -209,6 +226,12 @@ export function publishGitHubPackages({
       } finally {
         fs.writeFileSync(pkgJsonPath, originalBytes);
       }
+    }
+
+    if (failures.length > 0) {
+      throw new Error(
+        `Failed publishing to GitHub Packages: ${failures.join(" | ")}`
+      );
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
